@@ -50,7 +50,7 @@ jobs:
       - name: Checkout candidate mechanical test build
         uses: actions/checkout@v4
         with:
-          ref: b4954b8e884ad8192a4c0006c2323c4316179dbd
+          ref: 1650179a66e841f71c7fc574b1d932fe338dffc3
           path: pinball_test
           persist-credentials: false
 
