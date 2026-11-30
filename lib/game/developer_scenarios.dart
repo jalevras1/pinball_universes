@@ -15,6 +15,7 @@ enum PinballDeveloperScenario {
   brassRightRoute('BRASS RIGHT TUNNEL'),
   artLeftRamp('LEFT IMAGE RAMP'),
   artRightRamp('RIGHT IMAGE RAMP'),
+  dropTargetBank('BREAK DROP TARGET'),
   drain('DRAIN / REARM'),
   resetRound('RESET ROUND');
 

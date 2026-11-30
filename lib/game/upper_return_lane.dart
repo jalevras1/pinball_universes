@@ -3,7 +3,9 @@ import 'dart:ui';
 
 import 'table_data.dart';
 
-/// The plunger launches ONLY straight up x=352. A powered ball then enters
+/// The plunger launches ONLY straight up x=352 and exits at y=198. The
+/// first return-rail waypoint is at that EXACT location (no snap/teleport).
+/// A powered ball then enters
 /// the upper channel (which is visible on the approved machine artwork),
 /// follows a distinct raised route for its own machine, and is released into
 /// free play to the left of the physical shooter divider.
@@ -13,7 +15,7 @@ import 'table_data.dart';
 class UpperReturnLane {
   const UpperReturnLane._();
 
-  static const entrance = Offset(352, 182);
+  static const entrance = Offset(352, 198);
   static const minEntranceVelocityY = -260.0;
   static const minSpeed = 330.0;
   static const maxSpeed = 560.0;
@@ -21,39 +23,39 @@ class UpperReturnLane {
   static const Map<PinballTableId, List<Offset>> routes =
       <PinballTableId, List<Offset>>{
     PinballTableId.astralOrrery: [
-      Offset(352, 182), Offset(348, 169), Offset(339, 156),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(348, 169), Offset(339, 156),
       Offset(323, 144), Offset(298, 140), Offset(276, 158),
     ],
     PinballTableId.moonfallSanctuary: [
-      Offset(352, 182), Offset(345, 172), Offset(332, 157),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(345, 172), Offset(332, 157),
       Offset(310, 156), Offset(289, 169), Offset(266, 187),
     ],
     PinballTableId.nebulaTempest: [
-      Offset(352, 182), Offset(345, 169), Offset(329, 152),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(345, 169), Offset(329, 152),
       Offset(307, 146), Offset(281, 158), Offset(259, 177),
     ],
     PinballTableId.circuitVelocity: [
-      Offset(352, 182), Offset(347, 166), Offset(334, 152),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 166), Offset(334, 152),
       Offset(313, 147), Offset(287, 158), Offset(264, 179),
     ],
     PinballTableId.quantumGrid: [
-      Offset(352, 182), Offset(347, 172), Offset(336, 162),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 172), Offset(336, 162),
       Offset(316, 151), Offset(293, 149), Offset(268, 165),
     ],
     PinballTableId.reactorRush: [
-      Offset(352, 182), Offset(348, 170), Offset(334, 160),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(348, 170), Offset(334, 160),
       Offset(315, 148), Offset(294, 153), Offset(274, 169),
     ],
     PinballTableId.grandMechanism: [
-      Offset(352, 182), Offset(347, 170), Offset(332, 161),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 170), Offset(332, 161),
       Offset(314, 149), Offset(296, 151), Offset(278, 167),
     ],
     PinballTableId.chronoCitadel: [
-      Offset(352, 182), Offset(346, 172), Offset(328, 158),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(346, 172), Offset(328, 158),
       Offset(311, 153), Offset(287, 158), Offset(273, 179),
     ],
     PinballTableId.brassLabyrinth: [
-      Offset(352, 182), Offset(345, 173), Offset(325, 163),
+      Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(345, 173), Offset(325, 163),
       Offset(304, 155), Offset(283, 164), Offset(266, 180),
     ],
   };

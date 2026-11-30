@@ -1,7 +1,7 @@
 /// Pointer-drag charge mapping with deliberate-release protection.
 /// A down/up tap without a meaningful pull never launches a ball.
 class PlungerModel {
-  PlungerModel({this.fullPullPixels = 110, this.minimumPullPixels = 8})
+  PlungerModel({this.fullPullPixels = 96, this.minimumPullPixels = 8})
     : assert(fullPullPixels > 0),
       assert(minimumPullPixels > 0),
       assert(minimumPullPixels < fullPullPixels);

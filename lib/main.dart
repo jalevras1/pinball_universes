@@ -811,6 +811,19 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
                                   letterSpacing: 0.8,
                                 ),
                               ),
+                              Text(
+                                state.objectiveLabel,
+                                overflow: TextOverflow.ellipsis,
+                                maxLines: 1,
+                                style: TextStyle(
+                                  fontSize: 8,
+                                  fontWeight: FontWeight.w700,
+                                  color: widget.table.secondary.withValues(
+                                    alpha: 0.88,
+                                  ),
+                                  letterSpacing: 0.1,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -915,8 +928,10 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
             ),
           ),
           Positioned(
-            right: 6,
-            bottom: MediaQuery.paddingOf(context).bottom + 112,
+            // Grip anchored beside the real lower-right machine spring,
+            // instead of floating across the mid-board targets.
+            right: 1,
+            bottom: MediaQuery.paddingOf(context).bottom + 41,
             child: ValueListenableBuilder<PinballHud>(
               valueListenable: _game.hud,
               builder: (context, state, _) => state.isReady
@@ -1037,64 +1052,114 @@ class _PlungerControlState extends State<_PlungerControl> {
     },
     onPointerUp: (event) => _finish(event.pointer, canceled: false),
     onPointerCancel: (event) => _finish(event.pointer, canceled: true),
-    child: Container(
-      width: 66,
-      height: 137,
-      padding: const EdgeInsets.fromLTRB(6, 8, 6, 7),
-      decoration: BoxDecoration(
-        color: const Color(0xFF05101C).withValues(alpha: 0.64),
-        border: Border.all(color: widget.color.withValues(alpha: 0.78)),
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: <BoxShadow>[
-          BoxShadow(
-            color: widget.color.withValues(alpha: 0.12),
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      child: Column(
-        children: <Widget>[
-          Icon(
-            _activePointer == null
-                ? Icons.south_rounded
-                : Icons.unfold_more_rounded,
-            size: 17,
-            color: widget.color,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            _activePointer == null ? 'PULL' : '${(_charge * 100).round()}%',
-            style: TextStyle(
-              color: widget.color,
-              fontSize: 10,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const Spacer(),
-          RotatedBox(
-            quarterTurns: 3,
-            child: SizedBox(
-              width: 64,
-              child: LinearProgressIndicator(
-                value: _charge,
-                color: widget.color,
-                backgroundColor: const Color(0xFF27364A),
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(4),
+    child: Semantics(
+      label: 'Pull the spring plunger down and release to launch the ball',
+      button: true,
+      child: SizedBox(
+        width: 63,
+        height: 152,
+        child: Stack(
+          children: <Widget>[
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF030A12).withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: widget.color.withValues(alpha: 0.48),
+                    width: 1.1,
+                  ),
+                ),
               ),
             ),
-          ),
-          const Spacer(),
-          Text(
-            'RELEASE',
-            style: TextStyle(
-              color: widget.color.withValues(alpha: 0.85),
-              fontSize: 7,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.4,
+            Positioned(
+              top: 9,
+              left: 0,
+              right: 0,
+              child: Text(
+                _activePointer == null
+                    ? 'PLUNGE'
+                    : '${(_charge * 100).round()}%',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: widget.color,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.1,
+                ),
+              ),
             ),
-          ),
-        ],
+            // Engraved spring rod. The finger moves the metal thumb down it,
+            // making pull distance and launch power immediately obvious.
+            Positioned(
+              top: 37,
+              bottom: 15,
+              left: 28,
+              child: Container(
+                width: 7,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: <Color>[
+                      Color(0xFF243348),
+                      Color(0xFFADCAD7),
+                      Color(0xFF273749),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(5),
+                ),
+              ),
+            ),
+            Positioned(
+              top: 36 + _charge * 67,
+              left: 7,
+              child: Container(
+                width: 49,
+                height: 31,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: <Color>[
+                      const Color(0xFF2A3646),
+                      widget.color.withValues(alpha: 0.92),
+                      const Color(0xFF24344D),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(13),
+                  border: Border.all(
+                    color: const Color(0xFFF1F7FC).withValues(alpha: 0.66),
+                  ),
+                  boxShadow: <BoxShadow>[
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.65),
+                      blurRadius: 4,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: const Icon(
+                  Icons.keyboard_double_arrow_down_rounded,
+                  size: 22,
+                  color: Color(0xFF061120),
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 3,
+              left: 0,
+              right: 0,
+              child: Text(
+                _activePointer == null ? 'DRAG ↓' : 'LET GO',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: widget.color.withValues(alpha: 0.86),
+                  fontSize: 8,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     ),
   );

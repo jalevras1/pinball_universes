@@ -13,6 +13,8 @@ import 'approved_board_geometry.dart';
 import 'artwork_ramp_network.dart';
 import 'flipper_art_profile.dart';
 import 'upper_return_lane.dart';
+import 'upper_return_art.dart';
+import 'arcade_objectives.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
@@ -34,6 +36,7 @@ class PinballHud {
     required this.isPaused,
     required this.isMultiball,
     required this.awardLabel,
+    this.objectiveLabel = '',
   });
 
   final int score;
@@ -43,6 +46,7 @@ class PinballHud {
   final bool isPaused;
   final bool isMultiball;
   final String awardLabel;
+  final String objectiveLabel;
 }
 
 class _Ball {
@@ -53,6 +57,7 @@ class _Ball {
   bool inShooter = false;
   bool inShooterLane = false;
   double portalCooldown = 0;
+  double? launchPower;
   // Raised Moonbridge travel is a distinct, collider-free flight state.
   double moonbridgeDistance = -1;
   double moonbridgeCooldown = 0;
@@ -64,7 +69,6 @@ class _Ball {
   // straight up; the raised return directs the ball onto each unique board.
   double upperReturnDistance = -1;
   double upperReturnSpeed = 0;
-  bool justExitedShooter = false;
   // Independent elevated travel state for Brass Labyrinth's two tunnel routes.
   int switchyardLane = -1;
   double switchyardDistance = 0;
@@ -128,6 +132,10 @@ class PinballGame extends FlameGame {
   Offset get _rightPivot => _flipperProfile.rightPivot;
   late final List<ArtworkRamp> _artworkRamps =
       ArtworkRampNetwork.forTable(table.id);
+  late final ArcadeObjectives _objectives = ArcadeObjectives(table);
+
+  @visibleForTesting
+  ArcadeObjectives get debugObjectives => _objectives;
   bool get _arcadeLayout => table.id == PinballTableId.astralOrrery;
   final ValueChanged<int> onGameFinished;
   final PinballAudio? audio;
@@ -285,6 +293,18 @@ class PinballGame extends FlameGame {
         debugPlaceBall(mouth + const Offset(0, 13), const Offset(0, -620));
         leftPressed = false;
         rightPressed = false;
+      case PinballDeveloperScenario.dropTargetBank:
+        final index = _objectives.targets.indexWhere(
+          (t) => _objectives.healthAt(_objectives.targets.indexOf(t)) > 0,
+        );
+        if (index < 0) return false;
+        final target = _objectives.targets[index];
+        debugPlaceBall(
+          target.center + Offset(0, target.radius + _ballRadius - 0.5),
+          const Offset(0, -420),
+        );
+        leftPressed = false;
+        rightPressed = false;
       case PinballDeveloperScenario.drain:
         debugPlaceBall(const Offset(200, 750), const Offset(0, 400));
         leftPressed = false;
@@ -398,6 +418,7 @@ class PinballGame extends FlameGame {
   double _cinematicTime = -1;
   double _shake = 0;
   double _scoreBoostUntil = 0;
+  double _lastBankGlow = -100;
   double _ballSaverUntil = 0;
   double _awardTextUntil = 0;
   double _lastRailImpact = -100;
@@ -631,6 +652,7 @@ class PinballGame extends FlameGame {
       ball.inShooterLane = true;
       ball.position = Offset(_shooterLane.centerX, _shooterLane.readyY);
       ball.velocity = Offset(0, _shooterLane.launchVelocityY(strength));
+      ball.launchPower = strength;
       didLaunch = true;
     }
     if (didLaunch && !reducedMotion) _cinematicTime = 0;
@@ -650,6 +672,8 @@ class PinballGame extends FlameGame {
     _balls.clear();
     _score = 0;
     _hits = 0;
+    _objectives.reset();
+    _lastBankGlow = -100;
     _ballsToPlay = 3;
     _finished = false;
     _paused = false;
@@ -691,6 +715,7 @@ class PinballGame extends FlameGame {
       isPaused: _paused,
       isMultiball: _balls.length > 1,
       awardLabel: _awardTextUntil > _time ? _awardText : '',
+      objectiveLabel: _objectives.hudLabel,
     );
   }
 
@@ -710,6 +735,7 @@ class PinballGame extends FlameGame {
 
   void _simulate(double dt) {
     _time += dt;
+    if (_objectives.tick(_time)) _notifyHud();
     if (_awardText.isNotEmpty && _time >= _awardTextUntil) {
       _awardText = '';
       _notifyHud();
@@ -743,7 +769,12 @@ class PinballGame extends FlameGame {
           ball.velocity = route.exitVelocity;
           _lastArtworkRampExit = side;
           _registerHit(route.award);
-          _announce('${route.title} +${route.award}', seconds: 1.6);
+          final chain = _objectives.rampExit(side, _time);
+          if (chain != null) {
+            _applyArcadeReward(chain, route.exit);
+          } else {
+            _announce('${route.title} +${route.award}', seconds: 1.6);
+          }
           _pulse(route.exit, table.accent, size: 1.8);
           _logDeveloperEvent('ART RAMP EXIT ${route.id} +${route.award}');
           audio?.play(PinballSound.award);
@@ -765,10 +796,14 @@ class PinballGame extends FlameGame {
         ball.velocity = Offset.zero;
         if (step.finished) {
           ball.upperReturnDistance = -1;
-          ball.justExitedShooter = false;
           ball.velocity = UpperReturnLane.exitVelocity(
             table.id, ball.upperReturnSpeed,
           );
+          if (ball.launchPower != null) {
+            final skill = _objectives.successfulLaunchReturn(ball.launchPower!);
+            if (skill != null) _applyArcadeReward(skill, ball.position);
+            ball.launchPower = null;
+          }
           _logDeveloperEvent('UPPER RETURN EXIT ${table.id.name}');
         }
         ball.trail.add(ball.position);
@@ -859,15 +894,24 @@ class PinballGame extends FlameGame {
           _notifyHud();
           continue;
         } else if (shot.phase == ShooterPhase.exited) {
-          // Hand unused frame time directly to the playfield. Without this,
-          // near-identical launches diverge at different physics tick rates.
+          // Handoff at the exact same (352, 198) tube exit, with NO frame of
+          // free flight or unexplained jump to a second entrance.
+          // Integrate the unspent subframe into the raised visible rail.
           ball.inShooterLane = false;
-          ball.justExitedShooter = true;
-          _logDeveloperEvent(
-            'SHOOTER EXIT vY=${shot.velocityY.toStringAsFixed(0)}',
+          final speed = UpperReturnLane.speedFor(ball.velocity);
+          final transfer = UpperReturnLane.advance(
+            table.id, 0, shot.remainingDt, speed,
           );
-          flightDt = shot.remainingDt;
-          if (flightDt <= 0) continue;
+          ball.upperReturnSpeed = speed;
+          ball.upperReturnDistance = transfer.distance;
+          ball.position = transfer.position;
+          ball.velocity = Offset.zero;
+          ball.trail.add(ball.position);
+          if (ball.trail.length > 7) ball.trail.removeAt(0);
+          _logDeveloperEvent(
+            'CONTINUOUS SHOOTER RETURN ${table.id.name}',
+          );
+          continue;
         } else {
           ball.trail.add(ball.position);
           if (ball.trail.length > 7) ball.trail.removeAt(0);
@@ -883,21 +927,6 @@ class PinballGame extends FlameGame {
       if (speed > 1600) ball.velocity = ball.velocity * (1600 / speed);
       var previousPosition = ball.position;
       ball.position += ball.velocity * flightDt;
-      if (ball.justExitedShooter && UpperReturnLane.canCapture(
-        previous: previousPosition,
-        current: ball.position,
-        velocity: ball.velocity,
-      )) {
-        ball.upperReturnDistance = 0;
-        ball.upperReturnSpeed = UpperReturnLane.speedFor(ball.velocity);
-        ball.position = UpperReturnLane.entrance;
-        ball.velocity = Offset.zero;
-        ball.trail.clear();
-        _logDeveloperEvent('UPPER RETURN ENTRY ${table.id.name}');
-        // The ball has passed into a covered, elevated arc; it cannot be
-        // bounced backwards by the decorative guide segments below it.
-        continue;
-      }
       // Side-ramp mouths must be checked before decorative rail contacts,
       // otherwise a player can never launch the ball onto the painted road.
       for (var i = 0; i < _artworkRamps.length; i++) {
@@ -943,6 +972,9 @@ class PinballGame extends FlameGame {
         }
       }
 
+      // Active drop targets have their own real ball collision envelopes.
+      // Test before decorative guide rails so art-matched jewels are hittable.
+      _resolveArcadeDropTargets(ball);
       for (var ri = 0; ri < _rails.length; ri++) {
         final rail = _rails[ri];
         if (_collideSegment(
@@ -1004,6 +1036,8 @@ class PinballGame extends FlameGame {
           });
           final oldScore = _score;
           _registerHit(bumper.value);
+          final frenzy = _objectives.bumperContact(_time);
+          if (frenzy != null) _applyArcadeReward(frenzy, bumper.center);
           _logDeveloperEvent(
             'BUMPER ${i + 1} +${_score - oldScore}'
             ' @(${bumper.center.dx.round()},${bumper.center.dy.round()})',
@@ -1257,6 +1291,47 @@ class PinballGame extends FlameGame {
     _registerHit(400);
   }
 
+  void _applyArcadeReward(ArcadeReward reward, Offset position) {
+    _registerHit(reward.points);
+    _announce(reward.label, seconds: reward.jackpot ? 3.2 : 2.0);
+    _pulse(position, reward.jackpot ? table.accent : table.secondary,
+        size: reward.jackpot ? 4.5 : 2.0);
+    _shake = reducedMotion
+        ? 0
+        : math.max(_shake, reward.jackpot ? 0.32 : 0.12);
+    if (reward.jackpot) {
+      audio?.play(PinballSound.jackpot);
+    } else {
+      audio?.play(PinballSound.award);
+    }
+    _logDeveloperEvent('OBJECTIVE ${reward.label}');
+  }
+
+  void _resolveArcadeDropTargets(_Ball ball) {
+    final targets = _objectives.targets;
+    for (var index = 0; index < targets.length; index++) {
+      if (_objectives.healthAt(index) <= 0) continue;
+      final target = targets[index];
+      final delta = ball.position - target.center;
+      final radius = target.radius + _ballRadius;
+      if (delta.distance >= radius) continue;
+      final normal = delta.distance > 0.001
+          ? delta / delta.distance
+          : const Offset(0, 1);
+      ball.position = target.center + normal * radius;
+      final dot = _dot(ball.velocity, normal);
+      ball.velocity -= normal * (2 * math.min(dot, 0.0));
+      ball.velocity += normal * 160;
+      final reward = _objectives.hitTarget(index, _time);
+      if (reward != null) {
+        if (_objectives.brokenCount == targets.length) {
+          _lastBankGlow = _time;
+        }
+        _applyArcadeReward(reward, target.center);
+      }
+    }
+  }
+
   void _registerHit(int points) {
     _score += _scoreBoostUntil > _time ? points * 2 : points;
     _hits++;
@@ -1404,17 +1479,15 @@ class PinballGame extends FlameGame {
     if (viewWidth <= 0 || viewHeight <= 0) return;
     final scale = math.min(viewWidth / _boardWidth, viewHeight / _boardHeight);
     var zoom = 1.0;
-    var focus = const Offset(200, 380);
-    // Cinematic plunger close-up -> short ball follow -> full-field reveal.
-    // The shot never pauses physics or prevents two-finger flipper input.
+    const focus = Offset(200, 380);
+    // Machine cabinet stays anchored while launching. The old 34% pan/zoom
+    // followed the speeding ball and made continuous motion look like jumps.
+    // Preserve a subtle eased launch pulse without moving the entire table.
     if (_cinematicTime >= 0 && !reducedMotion) {
-      final blend = _cinematicTime < 0.35
-          ? 1.0
-          : (1 - (_cinematicTime - 0.35) / 1.0).clamp(0.0, 1.0).toDouble();
-      zoom = 1 + 0.34 * blend * blend;
-      if (_balls.isNotEmpty) {
-        focus = Offset.lerp(focus, _balls.first.position, 0.82 * blend)!;
-      }
+      final rampIn = (_cinematicTime / 0.16).clamp(0.0, 1.0).toDouble();
+      final rampOut =
+          (1 - (_cinematicTime - 0.16) / 0.74).clamp(0.0, 1.0).toDouble();
+      zoom = 1 + 0.035 * rampIn * rampOut;
     }
     canvas.save();
     canvas.clipRect(Rect.fromLTWH(0, 0, viewWidth, viewHeight));
@@ -1549,6 +1622,12 @@ class PinballGame extends FlameGame {
       _drawTableDecor(c);
     }
 
+    // This painted, theme-matched chute is EXACTLY the ball return polyline.
+    // Where original illustrations lack a clear shooter exit, it creates a
+    // visible, physically credible transition instead of an invisible hop.
+    UpperReturnArt.draw(
+      c, table, carryingBall: debugBallInUpperReturn,
+    );
 
     for (final rail in _rails) {
       _drawMachineRail(c,rail);
@@ -1610,6 +1689,7 @@ class PinballGame extends FlameGame {
       }
     }
 
+    _drawArcadeDropTargets(c);
     _drawImpacts(c);
 
     // Move the approved art paddles around their REAL illustrated hinges.
@@ -1697,6 +1777,46 @@ class PinballGame extends FlameGame {
     canvas.rotate(angle);
     _drawCenteredSprite(canvas, image, Offset.zero, radius);
     canvas.restore();
+  }
+
+  void _drawArcadeDropTargets(Canvas c) {
+    final lit = _objectives.jackpotLit;
+    final glow = (_time - _lastBankGlow < 0.6);
+    for (var index = 0; index < _objectives.targets.length; index++) {
+      final t = _objectives.targets[index];
+      final health = _objectives.healthAt(index);
+      final color = lit ? table.accent : table.secondary;
+      if (health == 0) {
+        // Dropped targets no longer obstruct the ball. Leave a low socket.
+        c.drawCircle(t.center, t.radius * 0.6,
+            Paint()..color = const Color(0xFF05060F).withValues(alpha: 0.42));
+        continue;
+      }
+      // A small jewel inset belongs to the existing art: metallic collar and
+      // lit inner target. Damage reveals a fractured, half-illuminated state.
+      c.drawCircle(t.center, t.radius + 2.4,
+          Paint()..color = Colors.black.withValues(alpha: 0.46));
+      c.drawCircle(t.center, t.radius + 0.4,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = health == 2 ? 2.1 : 1.25
+            ..color = color.withValues(alpha: glow ? 1.0 : 0.72));
+      final gem = Path()
+        ..moveTo(t.center.dx, t.center.dy - t.radius * 0.72)
+        ..lineTo(t.center.dx + t.radius * 0.67, t.center.dy)
+        ..lineTo(t.center.dx, t.center.dy + t.radius * 0.72)
+        ..lineTo(t.center.dx - t.radius * 0.67, t.center.dy)
+        ..close();
+      c.drawPath(gem, Paint()
+        ..color = color.withValues(alpha: health == 2 ? 0.55 : 0.22));
+      if (health == 1) {
+        c.drawLine(
+          t.center + const Offset(-4, -6),
+          t.center + const Offset(3, 5),
+          Paint()..strokeWidth = 1.3..color = Colors.white,
+        );
+      }
+    }
   }
 
   void _drawImpacts(Canvas c) {

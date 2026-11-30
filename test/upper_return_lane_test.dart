@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premium_pinball/game/upper_return_lane.dart';
+import 'package:premium_pinball/game/shooter_lane.dart';
 import 'package:premium_pinball/game/table_data.dart';
 import 'package:premium_pinball/game/pinball_game.dart';
 
@@ -8,6 +9,8 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   test('nine individually routed shooter return channels stay separated', () {
     expect(UpperReturnLane.routes.length, 9);
+    const lane = ShooterLane();
+    expect(UpperReturnLane.entrance, Offset(lane.centerX, lane.exitY));
     final signatures = <String>{};
     for (final table in pinballTables) {
       final route = UpperReturnLane.routes[table.id]!;
@@ -20,20 +23,20 @@ void main() {
     }
   });
 
-  test('enter the upper channel only after genuinely ascending past the sensor', () {
+  test('legacy capture sensor matches the actual physical shooter exit', () {
     expect(UpperReturnLane.canCapture(
-      previous: const Offset(352, 186),
-      current: const Offset(352, 180),
+      previous: const Offset(352, 202),
+      current: const Offset(352, 196),
       velocity: const Offset(0, -1000),
     ), isTrue);
     expect(UpperReturnLane.canCapture(
-      previous: const Offset(352, 186),
-      current: const Offset(352, 180),
+      previous: const Offset(352, 202),
+      current: const Offset(352, 196),
       velocity: const Offset(0, -80),
     ), isFalse);
     expect(UpperReturnLane.canCapture(
-      previous: const Offset(352, 180),
-      current: const Offset(352, 186),
+      previous: const Offset(352, 196),
+      current: const Offset(352, 202),
       velocity: const Offset(0, 700),
     ), isFalse);
   });
