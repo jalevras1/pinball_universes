@@ -93,14 +93,7 @@ class PinballDeveloperConsole extends StatelessWidget {
               runSpacing: 5,
               children: <Widget>[
                 for (final scenario in PinballDeveloperScenario.values)
-                  if ((scenario != PinballDeveloperScenario.moonbridgeRamp ||
-                          currentTable == PinballTableId.moonfallSanctuary) &&
-                      ((scenario != PinballDeveloperScenario.citadelLock &&
-                              scenario != PinballDeveloperScenario.citadelRelease) ||
-                          currentTable == PinballTableId.chronoCitadel) &&
-                      ((scenario != PinballDeveloperScenario.brassLeftRoute &&
-                              scenario != PinballDeveloperScenario.brassRightRoute) ||
-                          currentTable == PinballTableId.brassLabyrinth))
+                  if (scenario.supports(currentTable))
                     SizedBox(
                     width: 139,
                     child: OutlinedButton(
