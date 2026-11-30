@@ -94,8 +94,8 @@ class ArcadeObjectives {
     jackpotsCollected = 0;
   }
 
-  bool tick(double now) {
-    if (_restoreAt < 0 || now < _restoreAt) return false;
+  bool tick(double now, {bool canRestore = true}) {
+    if (_restoreAt < 0 || now < _restoreAt || !canRestore) return false;
     _restoreAt = -1;
     for (var i = 0; i < _health.length; i++) {
       _health[i] = 2;
@@ -114,7 +114,8 @@ class ArcadeObjectives {
   /// Two authentic contacts knock down each target. Distinct contacts chain
   /// into x2–x4 combo rewards for responsive, skilled shot-making.
   ArcadeReward? hitTarget(int index, double now) {
-    tick(now);
+    // The engine rearms the bank only when the physical target sockets are clear.
+    // A contact cannot restore a dropped target itself.
     if (index < 0 || index >= _health.length ||
         _health[index] == 0 || now - _lastContact[index] < 0.22) {
       return null;
