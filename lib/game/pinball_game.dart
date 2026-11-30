@@ -798,14 +798,29 @@ class PinballGame extends FlameGame {
           ball.velocity = passage.releaseVelocity(ball.passageSpeed);
           _lastMachinePassageExit = side;
           _registerHit(passage.award);
-          _announce('${passage.id.split('_').last.toUpperCase()} PASSAGE '
-              '+${passage.award}', seconds: 1.6);
+          final routeLabel = switch (passage.kind) {
+            PassageKind.tunnel => 'UNDERPASS',
+            PassageKind.loop => 'LOOP',
+            PassageKind.doorway => 'DOORWAY',
+            PassageKind.portal => 'PORTAL',
+          };
+          final chain = _objectives.passageExit(side, _time);
+          if (chain != null) {
+            _applyArcadeReward(chain, passage.exit);
+          } else {
+            _announce('$routeLabel +${passage.award}', seconds: 1.6);
+          }
           _pulse(passage.exit, table.accent, size: 2.0);
           _logDeveloperEvent('MACHINE PASSAGE EXIT ${passage.id}');
           audio?.play(PinballSound.award);
         }
-        ball.trail.add(ball.position);
-        if (ball.trail.length > 7) ball.trail.removeAt(0);
+        // Never leave an exposed afterimage across a solid tunnel roof.
+        if (passage.hiddenAt(result.distance)) {
+          ball.trail.clear();
+        } else {
+          ball.trail.add(ball.position);
+          if (ball.trail.length > 7) ball.trail.removeAt(0);
+        }
         continue;
       }
       ball.passageCooldown =
@@ -1162,6 +1177,7 @@ class PinballGame extends FlameGame {
     }
 
     if (_balls.isEmpty && !_finished) {
+      _objectives.clearPassageChain();
       if (_ballSaverUntil > _time) {
         _ballSaverUntil = 0;
         _announce('BALL SAVED', seconds: 1.8);
