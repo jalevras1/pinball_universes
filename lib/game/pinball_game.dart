@@ -15,6 +15,7 @@ import 'flipper_art_profile.dart';
 import 'upper_return_lane.dart';
 import 'machine_passages.dart';
 import 'arcade_objectives.dart';
+import 'arcade_contact.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
@@ -776,6 +777,8 @@ class PinballGame extends FlameGame {
       impact.age += dt;
       if (impact.age >= impact.duration) _impacts.remove(impact);
     }
+    final previousLeftLift = _leftLift;
+    final previousRightLift = _rightLift;
     _leftLift = _approach(_leftLift, leftPressed ? 1 : 0, dt * 16);
     _rightLift = _approach(_rightLift, rightPressed ? 1 : 0, dt * 16);
 
@@ -1087,7 +1090,9 @@ class PinballGame extends FlameGame {
 
       // Active drop targets have their own real ball collision envelopes.
       // Test before decorative guide rails so art-matched jewels are hittable.
+      final beforeTargets = ball.position;
       _resolveArcadeDropTargets(ball);
+      if (ball.position != beforeTargets) previousPosition = ball.position;
       for (var ri = 0; ri < _rails.length; ri++) {
         final rail = _rails[ri];
         if (_collideSegment(
@@ -1122,22 +1127,28 @@ class PinballGame extends FlameGame {
           previousPosition = ball.position;
         }
       }
-      _collideFlipper(ball, left: true);
-      _collideFlipper(ball, left: false);
+      if (_collideFlipper(ball, left: true, previousLift: previousLeftLift, dt: dt)) {
+        previousPosition = ball.position;
+      }
+      if (_collideFlipper(ball, left: false, previousLift: previousRightLift, dt: dt)) {
+        previousPosition = ball.position;
+      }
 
       for (var i = 0; i < _bumpers.length; i++) {
         final bumper = _bumpers[i];
-        final delta = ball.position - bumper.center;
-        final limit = bumper.radius + _ballRadius;
-        if (delta.distance >= limit) continue;
-        final normal = delta.distance < 0.001
-            ? const Offset(0, -1)
-            : delta / delta.distance;
-        ball.position = bumper.center + normal * limit;
-        final dot = _dot(ball.velocity, normal);
-        ball.velocity -= normal * (2.0 * math.min(0.0, dot));
-        ball.velocity += normal * 270;
-        if (_time - (ball.lastBumperHit[i] ?? -100) > 0.12) {
+        final contact = resolvePopBumper(
+          previous: previousPosition,
+          current: ball.position,
+          velocity: ball.velocity,
+          center: bumper.center,
+          radius: bumper.radius + _ballRadius,
+          armed: _time - (ball.lastBumperHit[i] ?? -100) > 0.12,
+        );
+        if (contact == null) continue;
+        ball.position = contact.position;
+        ball.velocity = contact.velocity;
+        previousPosition = ball.position;
+        if (contact.activated) {
           ball.lastBumperHit[i] = _time;
           _bumperLastGlow[i] = _time;
           _pulse(bumper.center, table.secondary, size: 1.6);
@@ -1482,27 +1493,44 @@ class PinballGame extends FlameGame {
     _impacts.add(_Impact(point, color, size: size));
   }
 
-  void _collideFlipper(_Ball ball, {required bool left}) {
+  bool _collideFlipper(_Ball ball, {
+    required bool left,
+    required double previousLift,
+    required double dt,
+  }) {
     final a = left ? _leftPivot : _rightPivot;
     final lift = left ? _leftLift : _rightLift;
-    final b = _flipperTip(a,left,lift);
-    if (!_collideSegment(ball, a, b, 0.78, width: _flipperRadius)) return;
-    final pressed = left ? leftPressed : rightPressed;
-    if (pressed && ball.position.dy < a.dy + 18) {
-      ball.velocity = Offset(
-        ball.velocity.dx + (left ? 100 : -100),
-        -math.max(630.0, ball.velocity.dy.abs() * 0.95 + 350),
+    final b = _flipperTip(a, left, lift);
+    final previousTip = _flipperTip(a, left, previousLift);
+    final incoming = ball.velocity;
+    if (!_collideSegment(ball, a, b, 0.78, width: _flipperRadius)) return false;
+    final axis = b - a;
+    final leverage = (_dot(ball.position - a, axis) / _dot(axis, axis))
+        .clamp(0.0, 1.0).toDouble();
+    final delta = ball.position - (a + axis * leverage);
+    final normal = delta.distance > 0.0001
+        ? delta / delta.distance : const Offset(0, -1);
+    final surfaceVelocity = dt > 0
+        ? (b - previousTip) * (leverage / dt) : Offset.zero;
+    final key = left ? -1 : -2;
+    if (ball.position.dy < a.dy + 18 &&
+        _time - (ball.lastBumperHit[key] ?? -100) > 0.10 &&
+        canPowerFlipper(
+          pressed: left ? leftPressed : rightPressed,
+          previousLift: previousLift, lift: lift,
+          ballVelocity: incoming,
+          surfaceVelocity: surfaceVelocity, normal: normal,
+        )) {
+      ball.velocity = flipperKick(ball.velocity, left, leverage);
+      ball.lastBumperHit[key] = _time;
+      _score += 10;
+      _logDeveloperEvent(
+        '${left ? 'LEFT' : 'RIGHT'} FLIPPER HIT vY=${ball.velocity.dy.toStringAsFixed(0)}',
       );
-      if (_time - (ball.lastBumperHit[-1] ?? -100) > 0.10) {
-        ball.lastBumperHit[-1] = _time;
-        _score += 10;
-        _logDeveloperEvent(
-          '${left ? 'LEFT' : 'RIGHT'} FLIPPER HIT vY=${ball.velocity.dy.toStringAsFixed(0)}',
-        );
-        audio?.play(PinballSound.flipper);
-        _notifyHud();
-      }
+      audio?.play(PinballSound.flipper);
+      _notifyHud();
     }
+    return true;
   }
 
   bool _collideSegment(
