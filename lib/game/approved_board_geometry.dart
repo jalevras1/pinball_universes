@@ -51,6 +51,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(496, 591), pixelRadiusToWorld(49), 850),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(974, 326), sourcePixelToWorld(812, 198), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(820, 247), sourcePixelToWorld(650, 359), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(83, 380), sourcePixelToWorld(125, 330), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(125, 330), sourcePixelToWorld(180, 355), 6 * 376 / 1024, kicker: false),
@@ -114,6 +115,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(676, 739), pixelRadiusToWorld(39), 750),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(967, 335), sourcePixelToWorld(808, 199), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(836, 237), sourcePixelToWorld(637, 361), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(92, 192), sourcePixelToWorld(175, 252), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(175, 252), sourcePixelToWorld(286, 316), 6 * 376 / 1024, kicker: false),
@@ -145,6 +147,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(717, 358), pixelRadiusToWorld(42), 650),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(971, 322), sourcePixelToWorld(814, 199), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(844, 236), sourcePixelToWorld(645, 363), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(102, 275), sourcePixelToWorld(159, 343), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(159, 343), sourcePixelToWorld(229, 419), 6 * 376 / 1024, kicker: false),
@@ -173,6 +176,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(511, 774), pixelRadiusToWorld(57), 1050),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(971, 331), sourcePixelToWorld(808, 200), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(844, 245), sourcePixelToWorld(651, 368), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(79, 298), sourcePixelToWorld(146, 353), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(146, 353), sourcePixelToWorld(251, 420), 5 * 376 / 1024, kicker: false),
@@ -203,6 +207,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(515, 198), pixelRadiusToWorld(41), 700),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(974, 337), sourcePixelToWorld(808, 205), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(835, 231), sourcePixelToWorld(649, 361), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(107, 211), sourcePixelToWorld(188, 273), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(188, 273), sourcePixelToWorld(240, 378), 5 * 376 / 1024, kicker: false),
@@ -295,10 +300,10 @@ class ApprovedArtworkCatalog {
         ApprovedGuide(sourcePixelToWorld(194, 620), sourcePixelToWorld(254, 671), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(895, 535), sourcePixelToWorld(828, 623), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(828, 623), sourcePixelToWorld(767, 682), 6 * 376 / 1024, kicker: false),
-        ApprovedGuide(sourcePixelToWorld(149, 899), sourcePixelToWorld(222, 973), 5 * 376 / 1024, kicker: false),
-        ApprovedGuide(sourcePixelToWorld(222, 973), sourcePixelToWorld(282, 1112), 5 * 376 / 1024, kicker: true),
-        ApprovedGuide(sourcePixelToWorld(859, 899), sourcePixelToWorld(791, 979), 5 * 376 / 1024, kicker: false),
-        ApprovedGuide(sourcePixelToWorld(791, 979), sourcePixelToWorld(728, 1114), 5 * 376 / 1024, kicker: true),
+        ApprovedGuide(sourcePixelToWorld(149, 899), sourcePixelToWorld(180, 924), 5 * 376 / 1024, kicker: false),
+        ApprovedGuide(sourcePixelToWorld(250, 1050), sourcePixelToWorld(282, 1112), 5 * 376 / 1024, kicker: true),
+        ApprovedGuide(sourcePixelToWorld(859, 899), sourcePixelToWorld(828, 924), 5 * 376 / 1024, kicker: false),
+        ApprovedGuide(sourcePixelToWorld(765, 1050), sourcePixelToWorld(728, 1114), 5 * 376 / 1024, kicker: true),
       ],
       landmarks: <Offset>[
         sourcePixelToWorld(249, 908), // LEFT SHIFT GATE
