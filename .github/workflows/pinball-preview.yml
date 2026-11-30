@@ -47,10 +47,10 @@ jobs:
           mkdir -p preview_dist
           cp -a build/web/. preview_dist/
 
-      - name: Checkout new verified mechanical test build
+      - name: Checkout candidate mechanical test build
         uses: actions/checkout@v4
         with:
-          ref: ed71521d98d63a3f13a4d56ef59f8438d45cf86d
+          ref: f6a35dbde988985d1d2830fd5f22c54e3b93d96d
           path: pinball_test
           persist-credentials: false
 
