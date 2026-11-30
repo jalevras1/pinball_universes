@@ -13,6 +13,8 @@ enum PinballDeveloperScenario {
   citadelRelease('CITADEL RELEASE'),
   brassLeftRoute('BRASS LEFT TUNNEL'),
   brassRightRoute('BRASS RIGHT TUNNEL'),
+  artLeftRamp('LEFT IMAGE RAMP'),
+  artRightRamp('RIGHT IMAGE RAMP'),
   drain('DRAIN / REARM'),
   resetRound('RESET ROUND');
 

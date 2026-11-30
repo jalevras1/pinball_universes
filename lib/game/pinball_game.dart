@@ -10,6 +10,8 @@ import '../audio/pinball_audio.dart';
 import 'developer_scenarios.dart';
 import 'citadel_ball_lock.dart';
 import 'approved_board_geometry.dart';
+import 'artwork_ramp_network.dart';
+import 'flipper_art_profile.dart';
 import 'upper_return_lane.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
@@ -21,10 +23,7 @@ import 'table_data.dart';
 const double _boardWidth = 400;
 const double _boardHeight = 760;
 const double _ballRadius = 7.5;
-const double _flipperLength = 56;
-const double _flipperRadius = 7;
-const Offset _leftPivot = Offset(127, 664);
-const Offset _rightPivot = Offset(273, 664);
+const double _flipperRadius = 9.5;
 
 class PinballHud {
   const PinballHud({
@@ -57,6 +56,10 @@ class _Ball {
   // Raised Moonbridge travel is a distinct, collider-free flight state.
   double moonbridgeDistance = -1;
   double moonbridgeCooldown = 0;
+  // Separate raised route state for the approved painted side ramps.
+  int artworkRampIndex = -1;
+  double artworkRampDistance = 0;
+  double artworkRampCooldown = 0;
   // A separate upper launch-channel state. The physical plunger still moves
   // straight up; the raised return directs the ball onto each unique board.
   double upperReturnDistance = -1;
@@ -119,6 +122,12 @@ class PinballGame extends FlameGame {
   late final ApprovedBoardGeometry _approvedGeometry =
       ApprovedArtworkCatalog.forTable(table.id);
   bool get _approvedArtworkEnabled => true;
+  late final FlipperArtProfile _flipperProfile =
+      FlipperArtProfile.forUniverse(table.universe);
+  Offset get _leftPivot => _flipperProfile.leftPivot;
+  Offset get _rightPivot => _flipperProfile.rightPivot;
+  late final List<ArtworkRamp> _artworkRamps =
+      ArtworkRampNetwork.forTable(table.id);
   bool get _arcadeLayout => table.id == PinballTableId.astralOrrery;
   final ValueChanged<int> onGameFinished;
   final PinballAudio? audio;
@@ -164,6 +173,16 @@ class PinballGame extends FlameGame {
   @visibleForTesting
   bool get debugBallInMoonbridge =>
       _balls.any((ball) => ball.moonbridgeDistance >= 0);
+
+  @visibleForTesting
+  bool get debugBallInArtworkRamp =>
+      _balls.any((ball) => ball.artworkRampIndex >= 0);
+
+  @visibleForTesting
+  int get debugLastArtworkRampExit => _lastArtworkRampExit;
+
+  @visibleForTesting
+  List<ArtworkRamp> get debugArtworkRamps => _artworkRamps;
 
   @visibleForTesting
   bool get debugBallInSwitchyard =>
@@ -259,6 +278,13 @@ class PinballGame extends FlameGame {
         debugPlaceBall(Offset(left ? 176 : 226, 366), const Offset(0, 820));
         leftPressed = false;
         rightPressed = false;
+      case PinballDeveloperScenario.artLeftRamp:
+      case PinballDeveloperScenario.artRightRamp:
+        final side = scenario == PinballDeveloperScenario.artLeftRamp ? 0 : 1;
+        final mouth = _artworkRamps[side].entrance;
+        debugPlaceBall(mouth + const Offset(0, 13), const Offset(0, -620));
+        leftPressed = false;
+        rightPressed = false;
       case PinballDeveloperScenario.drain:
         debugPlaceBall(const Offset(200, 750), const Offset(0, 400));
         leftPressed = false;
@@ -323,6 +349,8 @@ class PinballGame extends FlameGame {
   ui.Image? _astralBumperHitSprite;
   ui.Image? _moonbridgeIdleSprite;
   ui.Image? _moonbridgeActiveSprite;
+  ui.Image? _leftFlipperArtwork;
+  ui.Image? _rightFlipperArtwork;
   final List<ui.Image?> _citadelLockSprites = List<ui.Image?>.filled(3, null);
   ui.Image? _citadelGateClosedSprite;
   ui.Image? _citadelGateOpenSprite;
@@ -349,6 +377,7 @@ class PinballGame extends FlameGame {
   bool _multiballAwarded = false;
   int _citadelLockedBalls = 0;
   bool _citadelReleased = false;
+  int _lastArtworkRampExit = -1;
   int _switchyardLastExitSide = -1;
   int _score = 0;
   int _ballsToPlay = 3;
@@ -374,11 +403,14 @@ class PinballGame extends FlameGame {
     await super.onLoad();
     _configureTable();
     _ballSprite = await _loadSprite('assets/gameplay/steel_ball.png', 128);
-    _bumperSprite = await _loadSprite(
-      'assets/gameplay/bumper_${table.universe.name}.png',
-      192,
-    );
-    if (_arcadeLayout) {
+    // Artwork already contains its own physical bumper shells. Preserve
+    // scoring and hit flashes without decoding unused duplicate housing art.
+    if (!_approvedArtworkEnabled) {
+      _bumperSprite = await _loadSprite(
+        'assets/gameplay/bumper_${table.universe.name}.png', 192,
+      );
+    }
+    if (_arcadeLayout && !_approvedArtworkEnabled) {
       _astralBumperSprite = await _loadSprite(
         'assets/gameplay/mechanical/pop_bumper_blue_idle.png',
         128,
@@ -400,7 +432,8 @@ class PinballGame extends FlameGame {
         'assets/gameplay/mechanical/slingshot_right_hit_aligned.png', 96,
       );
     }
-    if (table.id == PinballTableId.moonfallSanctuary) {
+    if (table.id == PinballTableId.moonfallSanctuary &&
+        !_approvedArtworkEnabled) {
       _moonbridgeIdleSprite = await _loadSprite(
         'assets/gameplay/mechanical/moonbridge_ramp_idle.png', 600,
       );
@@ -438,10 +471,25 @@ class PinballGame extends FlameGame {
         'assets/gameplay/mechanical/brass_switchyard_gate_closed.png', 180,
       );
     }
+    // Gameplay uses a cover with baked-in paddles removed. The active flipper
+    // sprites are cut from the very same original approved artwork.
     _backplateSprite = await _loadSprite(
-      _approvedGeometry.coverAsset,
+      'assets/gameplay/clean_covers/${table.universe.name}_clean.webp',
       1024,
     );
+    if (_backplateSprite != null) {
+      _leftFlipperArtwork = await _loadSprite(
+        'assets/gameplay/flippers/${table.universe.name}_left_flipper.png',
+        256,
+      );
+      _rightFlipperArtwork = await _loadSprite(
+        'assets/gameplay/flippers/${table.universe.name}_right_flipper.png',
+        256,
+      );
+    } else {
+      // Keep an image fallback if a browser cannot decode the new WebP.
+      _backplateSprite = await _loadSprite(_approvedGeometry.coverAsset, 1024);
+    }
     final hazardAsset = switch (table.universe) {
       PinballUniverseId.celestial when table.variant == 0 =>
         'assets/gameplay/mechanical/capture_hole_violet.png',
@@ -451,8 +499,9 @@ class PinballGame extends FlameGame {
         'assets/gameplay/gear_clockwork.png',
       _ => null,
     };
-    if (hazardAsset != null)
+    if (hazardAsset != null && !_approvedArtworkEnabled) {
       _hazardSprite = await _loadSprite(hazardAsset, 192);
+    }
     if (_spritesReleased) return;
     _prepareBall();
   }
@@ -486,6 +535,8 @@ class PinballGame extends FlameGame {
     _astralBumperHitSprite?.dispose();
     _moonbridgeIdleSprite?.dispose();
     _moonbridgeActiveSprite?.dispose();
+    _leftFlipperArtwork?.dispose();
+    _rightFlipperArtwork?.dispose();
     for (final image in _citadelLockSprites) { image?.dispose(); }
     _citadelGateClosedSprite?.dispose();
     _citadelGateOpenSprite?.dispose();
@@ -506,6 +557,8 @@ class PinballGame extends FlameGame {
     _astralBumperHitSprite = null;
     _moonbridgeIdleSprite = null;
     _moonbridgeActiveSprite = null;
+    _leftFlipperArtwork = null;
+    _rightFlipperArtwork = null;
     for (var i = 0; i < _citadelLockSprites.length; i++) {
       _citadelLockSprites[i] = null;
     }
@@ -595,6 +648,7 @@ class PinballGame extends FlameGame {
     _citadelLockedBalls = 0;
     _citadelReleased = false;
     _switchyardLastExitSide = -1;
+    _lastArtworkRampExit = -1;
     _impacts.clear();
     _bumperLastGlow.clear();
     _slingLeftFlashUntil = -1;
@@ -665,6 +719,32 @@ class PinballGame extends FlameGame {
 
     for (final ball in List<_Ball>.of(_balls)) {
       if (ball.inShooter) continue;
+      // Illustrated side ramps are real upper layers: no lower-deck bounce or
+      // drain events while riding the exact original art centerline.
+      if (ball.artworkRampIndex >= 0) {
+        final side = ball.artworkRampIndex;
+        final route = _artworkRamps[side];
+        final frame = route.advance(ball.artworkRampDistance, dt);
+        ball.artworkRampDistance = frame.distance;
+        ball.position = frame.position;
+        ball.velocity = Offset.zero;
+        if (frame.finished) {
+          ball.artworkRampIndex = -1;
+          ball.artworkRampCooldown = ArtworkRamp.recaptureCooldown;
+          ball.velocity = route.exitVelocity;
+          _lastArtworkRampExit = side;
+          _registerHit(route.award);
+          _announce('${route.title} +${route.award}', seconds: 1.6);
+          _pulse(route.exit, table.accent, size: 1.8);
+          _logDeveloperEvent('ART RAMP EXIT ${route.id} +${route.award}');
+          audio?.play(PinballSound.award);
+        }
+        ball.trail.add(ball.position);
+        if (ball.trail.length > 7) ball.trail.removeAt(0);
+        continue;
+      }
+      ball.artworkRampCooldown =
+          math.max(0.0, ball.artworkRampCooldown - dt);
       // While the ball is under the raised return cover, it follows a
       // continuous route rather than colliding with unrelated lower rails.
       if (ball.upperReturnDistance >= 0) {
@@ -809,6 +889,26 @@ class PinballGame extends FlameGame {
         // bounced backwards by the decorative guide segments below it.
         continue;
       }
+      // Side-ramp mouths must be checked before decorative rail contacts,
+      // otherwise a player can never launch the ball onto the painted road.
+      for (var i = 0; i < _artworkRamps.length; i++) {
+        final route = _artworkRamps[i];
+        if (!route.canCapture(
+          previous: previousPosition,
+          current: ball.position,
+          velocity: ball.velocity,
+          cooldown: ball.artworkRampCooldown,
+        )) continue;
+        ball.artworkRampIndex = i;
+        ball.artworkRampDistance = 0;
+        ball.position = route.entrance;
+        ball.velocity = Offset.zero;
+        ball.trail.clear();
+        _pulse(route.entrance, table.secondary, size: 1.2);
+        _logDeveloperEvent('ART RAMP ENTRY ${route.id}');
+        break;
+      }
+      if (ball.artworkRampIndex >= 0) continue;
       if (table.id == PinballTableId.moonfallSanctuary &&
           MoonbridgeRamp.canEnter(
             ball.position, ball.velocity, cooldown: ball.moonbridgeCooldown,
@@ -1444,7 +1544,10 @@ class PinballGame extends FlameGame {
     for (final rail in _rails) {
       _drawMachineRail(c,rail);
     }
-    if (table.id == PinballTableId.moonfallSanctuary) {
+    // Old giant cyan Moonbridge overlay hid the illustrated metal ramps.
+    // Its legacy physics remains testable, but never cover the approved art.
+    if (table.id == PinballTableId.moonfallSanctuary &&
+        !_approvedArtworkEnabled) {
       final rampImage = (debugBallInMoonbridge
               ? _moonbridgeActiveSprite : null) ?? _moonbridgeIdleSprite;
       if (rampImage != null) {
@@ -1500,11 +1603,13 @@ class PinballGame extends FlameGame {
 
     _drawImpacts(c);
 
-    _drawFlipper(c, _leftPivot, true, _leftLift);
-    _drawFlipper(c, _rightPivot, false, _rightLift);
+    // Move the approved art paddles around their REAL illustrated hinges.
+    _drawArtworkFlipper(c, true, _leftLift);
+    _drawArtworkFlipper(c, false, _rightLift);
 
-    // Right-side shooter lane and plunger, kept separate from the HUD.
-    _drawPlunger(c);
+    // The approved covers already paint the spring/plunger. Do not render a
+    // second generic gray spring over the existing premium machine art.
+    if (!_approvedArtworkEnabled) _drawPlunger(c);
 
     for (final ball in _balls) {
       for (var i = 0; i < ball.trail.length; i++) {
@@ -1787,6 +1892,22 @@ class PinballGame extends FlameGame {
 
   void _drawBrassSwitchyardHardware(Canvas c) {
     if (table.id != PinballTableId.brassLabyrinth) return;
+    if (_approvedArtworkEnabled) {
+      // Do not put thick flat black/cyan tunnels across the approved brass
+      // machinery. Keep gate feedback, but let the carved metal rails show.
+      for (final side in <int>[0, 1]) {
+        final isClosed = side != BrassSwitchyard.openSide(_time);
+        if (!isClosed) continue;
+        c.drawLine(
+          BrassSwitchyard.gateA(side), BrassSwitchyard.gateB(side),
+          Paint()
+            ..strokeWidth = 2.2
+            ..strokeCap = StrokeCap.round
+            ..color = table.accent.withValues(alpha: 0.60),
+        );
+      }
+      return;
+    }
     void drawSprite(ui.Image? sprite, Rect rect) {
       if (sprite == null) return;
       c.drawImageRect(
@@ -1821,6 +1942,19 @@ class PinballGame extends FlameGame {
 
   void _drawCitadelVaultHardware(Canvas c) {
     if (table.id != PinballTableId.chronoCitadel) return;
+    if (_approvedArtworkEnabled) {
+      // Small inlaid ball-lock indicators keep the actual gear artwork visible.
+      for (var i = 0; i < _citadelLockedBalls; i++) {
+        c.drawCircle(CitadelBallLock.mouth + Offset((i * 12 - 6).toDouble(), 0),
+          5.5, Paint()..color = table.secondary.withValues(alpha: 0.90));
+      }
+      if (CitadelBallLock.isGateClosed(_time)) {
+        c.drawLine(CitadelBallLock.gateA, CitadelBallLock.gateB,
+          Paint()..strokeWidth = 2.2
+            ..color = table.accent.withValues(alpha: 0.60));
+      }
+      return;
+    }
     void drawAsset(ui.Image? sprite, Rect rect) {
       if (sprite == null) return;
       c.drawImageRect(
@@ -1913,8 +2047,12 @@ class PinballGame extends FlameGame {
   }
 
   Offset _flipperTip(Offset pivot, bool left, double lift) {
-    final angle=left ? 0.20-lift*0.94 : math.pi-0.20+lift*0.94;
-    return pivot+Offset(math.cos(angle),math.sin(angle))*_flipperLength;
+    final angle = left
+        ? _flipperProfile.leftAngle - lift * 0.94
+        : math.pi - _flipperProfile.rightAngle + lift * 0.94;
+    final length = left
+        ? _flipperProfile.leftLength : _flipperProfile.rightLength;
+    return pivot + Offset(math.cos(angle), math.sin(angle)) * length;
   }
   Color get _hardwareMetal => switch(table.universe) {
     PinballUniverseId.celestial => const Color(0xFFC8A56B),
@@ -1988,6 +2126,28 @@ class PinballGame extends FlameGame {
           : _slingRightIdle,
       const Rect.fromLTWH(210, 508, 96, 112),
     );
+  }
+
+  void _drawArtworkFlipper(Canvas c, bool left, double lift) {
+    final art = left ? _leftFlipperArtwork : _rightFlipperArtwork;
+    final hinge = left ? _leftPivot : _rightPivot;
+    if (art == null) {
+      _drawFlipper(c, hinge, left, lift);
+      return;
+    }
+    final rect = left
+        ? _flipperProfile.leftWorldRect : _flipperProfile.rightWorldRect;
+    c.save();
+    c.translate(hinge.dx, hinge.dy);
+    c.rotate((left ? -1 : 1) * lift * 0.94);
+    c.translate(-hinge.dx, -hinge.dy);
+    c.drawImageRect(
+      art,
+      Rect.fromLTWH(0, 0, art.width.toDouble(), art.height.toDouble()),
+      rect,
+      Paint()..filterQuality = FilterQuality.high,
+    );
+    c.restore();
   }
 
   void _drawPlunger(Canvas c) {

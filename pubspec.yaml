@@ -25,4 +25,6 @@ flutter:
     - assets/backplates/
     - assets/gameplay/
     - assets/gameplay/mechanical/
+    - assets/gameplay/clean_covers/
+    - assets/gameplay/flippers/
     - assets/audio/

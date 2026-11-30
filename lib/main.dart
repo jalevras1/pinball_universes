@@ -894,17 +894,9 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
                         ),
                       ),
                     ),
+                  // The big center-screen launch card hid the real ramps.
+                  // Launch is now a small vertical handle next to the tube.
                   const Spacer(),
-                  if (state.isReady)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 90),
-                      child: _PlungerControl(
-                        game: _game,
-                        color: widget.table.accent,
-                      ),
-                    )
-                  else
-                    const SizedBox(height: 100),
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
@@ -920,6 +912,16 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          Positioned(
+            right: 6,
+            bottom: MediaQuery.paddingOf(context).bottom + 112,
+            child: ValueListenableBuilder<PinballHud>(
+              valueListenable: _game.hud,
+              builder: (context, state, _) => state.isReady
+                  ? _PlungerControl(game: _game, color: widget.table.accent)
+                  : const SizedBox.shrink(),
             ),
           ),
           if (_developerOpen)
@@ -1036,36 +1038,60 @@ class _PlungerControlState extends State<_PlungerControl> {
     onPointerUp: (event) => _finish(event.pointer, canceled: false),
     onPointerCancel: (event) => _finish(event.pointer, canceled: true),
     child: Container(
-      width: 174,
-      height: 78,
+      width: 66,
+      height: 137,
+      padding: const EdgeInsets.fromLTRB(6, 8, 6, 7),
       decoration: BoxDecoration(
-        color: const Color(0xFF08111D).withValues(alpha: 0.92),
-        border: Border.all(color: widget.color, width: 1.5),
-        borderRadius: BorderRadius.circular(12),
+        color: const Color(0xFF05101C).withValues(alpha: 0.64),
+        border: Border.all(color: widget.color.withValues(alpha: 0.78)),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: widget.color.withValues(alpha: 0.12),
+            blurRadius: 10,
+          ),
+        ],
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
-          Text(
+          Icon(
             _activePointer == null
-                ? 'PULL DOWN • RELEASE'
-                : 'LAUNCH POWER ${(_charge * 100).round()}%',
+                ? Icons.south_rounded
+                : Icons.unfold_more_rounded,
+            size: 17,
+            color: widget.color,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            _activePointer == null ? 'PULL' : '${(_charge * 100).round()}%',
             style: TextStyle(
               color: widget.color,
-              fontSize: 11,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 0.7,
+              fontSize: 10,
+              fontWeight: FontWeight.w900,
             ),
           ),
-          const SizedBox(height: 9),
-          SizedBox(
-            width: 132,
-            child: LinearProgressIndicator(
-              value: _charge,
-              color: widget.color,
-              backgroundColor: const Color(0xFF27364A),
-              minHeight: 7,
-              borderRadius: BorderRadius.circular(4),
+          const Spacer(),
+          RotatedBox(
+            quarterTurns: 3,
+            child: SizedBox(
+              width: 64,
+              child: LinearProgressIndicator(
+                value: _charge,
+                color: widget.color,
+                backgroundColor: const Color(0xFF27364A),
+                minHeight: 8,
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+          ),
+          const Spacer(),
+          Text(
+            'RELEASE',
+            style: TextStyle(
+              color: widget.color.withValues(alpha: 0.85),
+              fontSize: 7,
+              fontWeight: FontWeight.w800,
+              letterSpacing: 0.4,
             ),
           ),
         ],
