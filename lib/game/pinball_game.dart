@@ -1588,7 +1588,7 @@ class PinballGame extends FlameGame {
           ballVelocity: incoming,
           surfaceVelocity: surfaceVelocity, normal: normal,
         )) {
-      ball.velocity = flipperKick(ball.velocity, left, leverage);
+      ball.velocity = aimedFlipperKick(ball.velocity, left, leverage);
       ball.lastBumperHit[key] = _time;
       _score += 10;
       _logDeveloperEvent(
@@ -1596,6 +1596,10 @@ class PinballGame extends FlameGame {
       );
       audio?.play(PinballSound.flipper);
       _notifyHud();
+    } else if ((left ? leftPressed : rightPressed) &&
+        lift >= 0.98 && (lift - previousLift).abs() < 0.000001) {
+      final cushioned = cushionHeldFlipper(incoming, normal, leverage);
+      if (cushioned != incoming) ball.velocity = cushioned;
     }
     return true;
   }
