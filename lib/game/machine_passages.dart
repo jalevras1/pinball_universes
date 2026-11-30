@@ -73,16 +73,22 @@ class MachinePassage {
     // 120-Hz physics frame and must not skip the physical entrance.
     final delta = current - previous;
     final lengthSq = delta.dx * delta.dx + delta.dy * delta.dy;
-    final t = lengthSq < 0.00001
-        ? 1.0
-        : (((entrance.dx - previous.dx) * delta.dx +
-                    (entrance.dy - previous.dy) * delta.dy) / lengthSq)
-            .clamp(0.0, 1.0).toDouble();
+    if (lengthSq < 0.00001 ||
+        delta.dx * inDirection.dx + delta.dy * inDirection.dy <= 0) {
+      return false;
+    }
+    final toward = entrance - previous;
+    final along = toward.dx * delta.dx + toward.dy * delta.dy;
+    // Do not catch a ball that is already moving away from the mouth.
+    if (along < 0) return false;
+    final t = (along / lengthSq).clamp(0.0, 1.0).toDouble();
     return (previous + delta * t - entrance).distance <= mouthRadius;
   }
 
+  /// Retain incoming momentum with a modest guide loss and a safety cap.
+  /// No artificial minimum that accelerates a barely qualified shot.
   double speedFor(Offset incoming) =>
-      (incoming.distance * 0.54).clamp(285.0, 545.0).toDouble();
+      math.min(incoming.distance * 0.82, 545.0);
 
   PassageFrame advance(double previous, double dt, double speed) {
     if (!previous.isFinite || !dt.isFinite || !speed.isFinite ||
@@ -105,9 +111,15 @@ class MachinePassage {
 
   /// All exits are mapped onto the lower deck with a playable downward
   /// outward release, never inside the plunger tube or an imaginary portal.
-  Offset releaseVelocity(double incomingSpeed) {
-    final factor = (incomingSpeed / 330.0).clamp(0.75, 1.55).toDouble();
-    return exitVelocity * factor;
+  Offset releaseVelocity(double travelSpeed) {
+    if (!travelSpeed.isFinite || travelSpeed < 0) {
+      throw ArgumentError.value(travelSpeed, 'travelSpeed');
+    }
+    final magnitude = exitVelocity.distance;
+    if (magnitude == 0) return Offset.zero;
+    // Preserve the authored outlet direction without creating extra energy.
+    final speed = math.min(travelSpeed * 0.90, magnitude * 1.55);
+    return exitVelocity * (speed / magnitude);
   }
 }
 
