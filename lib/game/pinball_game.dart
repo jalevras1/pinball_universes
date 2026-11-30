@@ -1098,7 +1098,7 @@ class PinballGame extends FlameGame {
       // Active drop targets have their own real ball collision envelopes.
       // Test before decorative guide rails so art-matched jewels are hittable.
       final beforeTargets = ball.position;
-      _resolveArcadeDropTargets(ball);
+      _resolveArcadeDropTargets(ball, previousPosition);
       if (ball.position != beforeTargets) previousPosition = ball.position;
       for (var ri = 0; ri < _rails.length; ri++) {
         final rail = _rails[ri];
@@ -1476,23 +1476,28 @@ class PinballGame extends FlameGame {
     _logDeveloperEvent('OBJECTIVE ${reward.label}');
   }
 
-  void _resolveArcadeDropTargets(_Ball ball) {
+  void _resolveArcadeDropTargets(_Ball ball, Offset previousPosition) {
     final targets = _objectives.targets;
     for (var index = 0; index < targets.length; index++) {
       if (_objectives.healthAt(index) <= 0) continue;
       final target = targets[index];
-      final delta = ball.position - target.center;
-      final radius = target.radius + _ballRadius;
-      if (delta.distance >= radius) continue;
-      final normal = delta.distance > 0.001
-          ? delta / delta.distance
-          : const Offset(0, 1);
-      ball.position = target.center + normal * radius;
-      final dot = _dot(ball.velocity, normal);
-      ball.velocity -= normal * (2 * math.min(dot, 0.0));
-      ball.velocity += normal * 160;
+      final contact = resolveDropTarget(
+        previous: previousPosition,
+        current: ball.position,
+        velocity: ball.velocity,
+        center: target.center,
+        radius: target.radius + _ballRadius,
+      );
+      if (contact == null) continue;
+      ball.position = contact.position;
+      ball.velocity = contact.velocity;
+      previousPosition = ball.position;
+      if (!contact.activated) continue;
       final reward = _objectives.hitTarget(index, _time);
       if (reward != null) {
+        if (_objectives.healthAt(index) == 0) {
+          _pulse(target.center, table.accent, size: 2.8);
+        }
         if (_objectives.brokenCount == targets.length) {
           _lastBankGlow = _time;
         }
