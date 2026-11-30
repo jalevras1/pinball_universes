@@ -26,9 +26,21 @@ void main() {
       PinballTableId.astralOrrery,
     ).bumpers.first;
     game.debugPlaceBall(crystal.center + Offset(0, crystal.radius + 4),
-        Offset.zero);
+        const Offset(0, -350));
     game.debugStepPhysics(1/120);
     expect(game.hud.value.score, greaterThanOrEqualTo(500));
+    expect(game.debugBallVelocities.single.dy, greaterThan(0));
+  });
+  test('overlap recovery alone does not trigger bumper scoring', () {
+    final crystal = ApprovedArtworkCatalog.forTable(
+      PinballTableId.astralOrrery,
+    ).bumpers.first;
+    game.debugPlaceBall(crystal.center + Offset(0, crystal.radius + 4),
+        Offset.zero);
+    game.debugStepPhysics(1/120);
+    expect(game.hud.value.score, 0);
+    expect((game.debugBallPositions.single - crystal.center).distance,
+        greaterThanOrEqualTo(crystal.radius + 7.5));
   });
   test('rollover lane crossing scores', () {
     game.debugPlaceBall(const Offset(200,84), const Offset(0,400));
