@@ -44,6 +44,8 @@ class ArcadeObjectives {
   double _lastTargetTime = -100;
   int _lastRamp = -1;
   double _lastRampTime = -100;
+  int _lastPassage = -1;
+  double _lastPassageTime = -100;
   int _bumperStreak = 0;
   double _lastBumperTime = -100;
   bool jackpotLit = false;
@@ -85,6 +87,7 @@ class ArcadeObjectives {
     _lastTargetTime = -100;
     _lastRamp = -1;
     _lastRampTime = -100;
+    clearPassageChain();
     _bumperStreak = 0;
     _lastBumperTime = -100;
     jackpotLit = false;
@@ -166,6 +169,28 @@ class ArcadeObjectives {
           jackpot: true);
     }
     return const ArcadeReward(2200, 'DOUBLE RAMP COMBO +2200');
+  }
+
+  /// A completed tunnel followed by the other machine route earns a bonus.
+  /// A repeated shot re-arms the chain but cannot award it by itself.
+  /// Consume a successful pair, so a third shot starts a fresh sequence.
+  ArcadeReward? passageExit(int side, double now) {
+    if (side < 0 || side > 1) throw ArgumentError.value(side, 'side');
+    final paired = _lastPassage >= 0 && _lastPassage != side &&
+        now >= _lastPassageTime && now - _lastPassageTime <= 8.0;
+    if (paired) {
+      clearPassageChain();
+      return const ArcadeReward(1800, 'PASSAGE COMBO +1800');
+    }
+    _lastPassage = side;
+    _lastPassageTime = now;
+    return null;
+  }
+
+  /// A lost ball breaks the shot sequence; no carryover to a fresh launch.
+  void clearPassageChain() {
+    _lastPassage = -1;
+    _lastPassageTime = -100;
   }
 
   /// A deliberately accurate launch earns a skill shot only after the ball
