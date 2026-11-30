@@ -17,6 +17,7 @@ import 'machine_passages.dart';
 import 'arcade_objectives.dart';
 import 'rollover_bank.dart';
 import 'spinner_target.dart';
+import 'kickout_saucer.dart';
 import 'arcade_contact.dart';
 import 'multiball_contact.dart';
 import 'brass_switchyard.dart';
@@ -81,12 +82,15 @@ class _Ball {
   double passageDistance = 0;
   double passageSpeed = 0;
   double passageCooldown = 0;
+  double saucerReleaseAt = -1;
+  double saucerCooldown = 0;
   final List<Offset> trail = <Offset>[];
   final Map<int, double> lastBumperHit = <int, double>{};
 
   bool get onFreeDeck => !inShooter && !inShooterLane &&
       moonbridgeDistance < 0 && artworkRampIndex < 0 &&
-      upperReturnDistance < 0 && switchyardLane < 0 && passageIndex < 0;
+      upperReturnDistance < 0 && switchyardLane < 0 && passageIndex < 0 &&
+      saucerReleaseAt < 0;
 }
 
 class _Segment {
@@ -147,6 +151,11 @@ class PinballGame extends FlameGame {
   late final ArcadeObjectives _objectives = ArcadeObjectives(table);
   late final RolloverBank _rolloverBank = RolloverBank(table.id);
   late final SpinnerTarget? _spinner = SpinnerTarget.forBoard(table.id);
+  late final KickoutSaucer? _saucer = KickoutSaucer.forBoard(table.id);
+  @visibleForTesting
+  KickoutSaucer? get debugSaucer => _saucer;
+  @visibleForTesting
+  bool get debugBallInSaucer => _balls.any((b) => b.saucerReleaseAt >= 0);
   @visibleForTesting
   SpinnerTarget? get debugSpinner => _spinner;
   @visibleForTesting
@@ -806,6 +815,18 @@ class PinballGame extends FlameGame {
     final freeDeckStarts = <_Ball, Offset>{};
     for (final ball in List<_Ball>.of(_balls)) {
       if (ball.inShooter) continue;
+      if (ball.saucerReleaseAt >= 0) {
+        if (_time >= ball.saucerReleaseAt) {
+          ball.saucerReleaseAt = -1;
+          ball.saucerCooldown = KickoutSaucer.cooldownSeconds;
+          ball.velocity = _saucer!.exitVelocity;
+          _pulse(ball.position, table.secondary, size: 1.3);
+          audio?.play(PinballSound.gate);
+          _logDeveloperEvent('SAUCER KICKOUT');
+        }
+        continue;
+      }
+      ball.saucerCooldown = math.max(0.0, ball.saucerCooldown - dt);
       // Independent machine height layer. A covered ball moves continuously
       // along the inbuilt path, never striking unrelated guides below it.
       if (ball.passageIndex >= 0) {
@@ -1190,6 +1211,7 @@ class PinballGame extends FlameGame {
       }
       _resolveRolloverSwitches(previousPosition, ball.position);
       _resolveSpinner(ball, previousPosition);
+      if (_captureSaucer(ball, previousPosition)) continue;
       if (_captureCitadelBall(ball)) continue;
       if (_resolveBrassSwitchyard(ball, previousPosition)) continue;
       final beforeSpecial = ball.position;
@@ -1247,6 +1269,25 @@ class PinballGame extends FlameGame {
         _prepareBall();
       }
     }
+  }
+
+  bool _captureSaucer(_Ball ball, Offset previous) {
+    final saucer = _saucer;
+    if (saucer == null || !saucer.canCapture(
+        previous: previous, current: ball.position,
+        velocity: ball.velocity, cooldown: ball.saucerCooldown,
+        occupied: _balls.any((b) => b.saucerReleaseAt >= 0))) return false;
+    ball.position = saucer.center;
+    ball.velocity = Offset.zero;
+    ball.trail.clear();
+    ball.saucerReleaseAt = _time + KickoutSaucer.holdSeconds;
+    _registerHit(KickoutSaucer.points);
+    _announce('SAUCER +${KickoutSaucer.points}', seconds: 1.4);
+    _pulse(saucer.center, table.accent, size: 1.5);
+    audio?.play(PinballSound.gate);
+    _logDeveloperEvent('SAUCER CAPTURE');
+    _notifyHud();
+    return true;
   }
 
   void _resolveSpinner(_Ball ball, Offset previous) {
@@ -1934,6 +1975,7 @@ class PinballGame extends FlameGame {
 
     _drawRolloverInserts(c);
     _drawSpinnerHardware(c);
+    _drawSaucerHardware(c);
     _drawArcadeDropTargets(c);
     _drawImpacts(c);
 
@@ -1946,6 +1988,11 @@ class PinballGame extends FlameGame {
     if (!_approvedArtworkEnabled) _drawPlunger(c);
 
     for (final ball in _balls) {
+      if (ball.saucerReleaseAt >= 0) {
+        c.drawCircle(ball.position, _ballRadius * 0.72,
+            Paint()..color = const Color(0xFF9AA7B5));
+        continue;
+      }
       if (ball.passageIndex >= 0 &&
           _machinePassages[ball.passageIndex]
               .hiddenAt(ball.passageDistance)) {
@@ -2033,6 +2080,22 @@ class PinballGame extends FlameGame {
     canvas.rotate(angle);
     _drawCenteredSprite(canvas, image, Offset.zero, radius);
     canvas.restore();
+  }
+
+  void _drawSaucerHardware(Canvas c) {
+    final saucer = _saucer;
+    if (saucer == null) return;
+    final p = saucer.center;
+    c.drawCircle(p, 15, Paint()..color = _hardwareMetal);
+    c.drawCircle(p, 12.5, Paint()..color = const Color(0xFF22252D));
+    c.drawCircle(p, 10.5, Paint()..shader = const RadialGradient(
+        colors: [Color(0xFF050609), Color(0xFF191D28)])
+        .createShader(Rect.fromCircle(center: p, radius: 10.5)));
+    c.drawArc(Rect.fromCircle(center: p, radius: 14),
+        0.3, math.pi * 1.25, false, Paint()
+          ..style = PaintingStyle.stroke..strokeWidth = 1.4
+          ..color = table.accent.withValues(
+              alpha: debugBallInSaucer ? 0.9 : 0.3));
   }
 
   void _drawSpinnerHardware(Canvas c) {
