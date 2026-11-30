@@ -49,7 +49,7 @@ void main() {
       PinballTableId.astralOrrery,
     ).bumpers.first;
     game.debugPlaceBall(crystal.center + Offset(0, crystal.radius + 4),
-        Offset.zero);
+        const Offset(0, -350));
     game.debugStepPhysics(1 / 120);
     expect(game.debugBallPositions.single.dy,
         greaterThan(crystal.center.dy + crystal.radius + 5));
