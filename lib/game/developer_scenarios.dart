@@ -16,6 +16,8 @@ enum PinballDeveloperScenario {
   artLeftRamp('LEFT IMAGE RAMP'),
   artRightRamp('RIGHT IMAGE RAMP'),
   dropTargetBank('BREAK DROP TARGET'),
+  testMachineTunnel('TEST UNDERPASS'),
+  testMachineLoop('TEST LOOP / PORTAL'),
   drain('DRAIN / REARM'),
   resetRound('RESET ROUND');
 

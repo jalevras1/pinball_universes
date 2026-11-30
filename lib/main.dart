@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'audio/pinball_audio.dart';
 import 'developer_console.dart';
+import 'game/cabinet_plunger_input.dart';
 import 'game/developer_scenarios.dart';
 import 'game/pinball_game.dart';
 import 'game/table_data.dart';
@@ -588,6 +589,8 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   late final PinballGame _game;
   late final PinballAudio _audio;
   final Map<int, bool> _pointers = <int, bool>{};
+  int? _cabinetPlungerPointer;
+  double _cabinetPlungerStartY = 0;
   int _peakScore = 0;
   bool _resultDialogShown = false;
   bool _developerOpen = false;
@@ -657,13 +660,45 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   }
 
   void _handleDown(PointerDownEvent event, double width, double height) {
+    // The machine's original spring is now the input surface. There is
+    // deliberately no separate UI box, panel or second gray plunger.
+    final viewport = event.localPosition;
+    if (_cabinetPlungerPointer == null &&
+        !_developerOpen &&
+        _game.hud.value.isReady &&
+        !_game.hud.value.isPaused &&
+        CabinetPlungerInput.hitViewport(
+          viewport, viewWidth: width, viewHeight: height,
+        )) {
+      _cabinetPlungerPointer = event.pointer;
+      _cabinetPlungerStartY = viewport.dy;
+      _game.plunger.cancel();
+      return;
+    }
     if (event.localPosition.dy < height * 0.43) return;
     final left = event.localPosition.dx < width / 2;
     _pointers[event.pointer] = left;
     _syncFlippers();
   }
 
-  void _handleUp(int pointer) {
+  void _handleMove(PointerMoveEvent event, double width, double height) {
+    if (_cabinetPlungerPointer != event.pointer) return;
+    final traveled = CabinetPlungerInput.pullFromDrag(
+      event.localPosition.dy - _cabinetPlungerStartY,
+      viewWidth: width,
+      viewHeight: height,
+    );
+    _game.plunger.pull(traveled);
+  }
+
+  void _handleUp(int pointer, {bool cancelled = false}) {
+    if (_cabinetPlungerPointer == pointer) {
+      _cabinetPlungerPointer = null;
+      final strength = cancelled ? null : _game.plunger.release();
+      if (cancelled) _game.plunger.cancel();
+      if (strength != null) _game.launch(strength: strength);
+      return;
+    }
     _pointers.remove(pointer);
     _syncFlippers();
   }
@@ -688,6 +723,8 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   void _toggleDeveloperConsole() {
     _developerPulseToken++;
     _pointers.clear();
+    _cabinetPlungerPointer = null;
+    _game.plunger.cancel();
     _syncFlippers();
     setState(() => _developerOpen = !_developerOpen);
   }
@@ -695,6 +732,8 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   void _runDeveloperScenario(PinballDeveloperScenario scenario) {
     final pulseToken = ++_developerPulseToken;
     _pointers.clear();
+    _cabinetPlungerPointer = null;
+    _game.plunger.cancel();
     _syncFlippers();
     if (!_game.runDeveloperScenario(scenario)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -718,6 +757,8 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   void _switchDeveloperTable(PinballTableId id) {
     if (id == widget.table.id) return;
     _pointers.clear();
+    _cabinetPlungerPointer = null;
+    _game.plunger.cancel();
     _syncFlippers();
     Navigator.of(context).pushReplacement<void, int>(
       MaterialPageRoute<void>(
@@ -762,8 +803,11 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
               behavior: HitTestBehavior.opaque,
               onPointerDown: (event) =>
                   _handleDown(event, screen.width, screen.height),
+              onPointerMove: (event) =>
+                  _handleMove(event, screen.width, screen.height),
               onPointerUp: (event) => _handleUp(event.pointer),
-              onPointerCancel: (event) => _handleUp(event.pointer),
+              onPointerCancel: (event) =>
+                  _handleUp(event.pointer, cancelled: true),
               child: GameWidget(game: _game),
             ),
           ),
@@ -927,18 +971,6 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
               ),
             ),
           ),
-          Positioned(
-            // Grip anchored beside the real lower-right machine spring,
-            // instead of floating across the mid-board targets.
-            right: 1,
-            bottom: MediaQuery.paddingOf(context).bottom + 41,
-            child: ValueListenableBuilder<PinballHud>(
-              valueListenable: _game.hud,
-              builder: (context, state, _) => state.isReady
-                  ? _PlungerControl(game: _game, color: widget.table.accent)
-                  : const SizedBox.shrink(),
-            ),
-          ),
           if (_developerOpen)
             Positioned(
               top: MediaQuery.paddingOf(context).top + 86,
@@ -1001,166 +1033,3 @@ String _formatScore(int score) {
   return raw.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 }
 
-/// Captures a single separate pointer so two-thumb flipper inputs remain free.
-/// Downward drag charges the spring, release launches; tap/cancel do nothing.
-class _PlungerControl extends StatefulWidget {
-  const _PlungerControl({required this.game, required this.color});
-
-  final PinballGame game;
-  final Color color;
-
-  @override
-  State<_PlungerControl> createState() => _PlungerControlState();
-}
-
-class _PlungerControlState extends State<_PlungerControl> {
-  int? _activePointer;
-  double _startY = 0;
-  double _charge = 0;
-
-  void _finish(int pointer, {required bool canceled}) {
-    if (_activePointer != pointer) return;
-    final strength = canceled ? null : widget.game.plunger.release();
-    if (canceled) widget.game.plunger.cancel();
-    setState(() {
-      _activePointer = null;
-      _charge = 0;
-    });
-    if (strength != null) widget.game.launch(strength: strength);
-  }
-
-  @override
-  void dispose() {
-    widget.game.plunger.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Listener(
-    behavior: HitTestBehavior.opaque,
-    onPointerDown: (event) {
-      if (_activePointer != null) return;
-      widget.game.plunger.cancel();
-      _activePointer = event.pointer;
-      _startY = event.position.dy;
-      setState(() => _charge = 0);
-    },
-    onPointerMove: (event) {
-      if (_activePointer != event.pointer) return;
-      widget.game.plunger.pull(event.position.dy - _startY);
-      setState(() => _charge = widget.game.plunger.charge);
-    },
-    onPointerUp: (event) => _finish(event.pointer, canceled: false),
-    onPointerCancel: (event) => _finish(event.pointer, canceled: true),
-    child: Semantics(
-      label: 'Pull the spring plunger down and release to launch the ball',
-      button: true,
-      child: SizedBox(
-        width: 63,
-        height: 152,
-        child: Stack(
-          children: <Widget>[
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: const Color(0xFF030A12).withValues(alpha: 0.42),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(
-                    color: widget.color.withValues(alpha: 0.48),
-                    width: 1.1,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 9,
-              left: 0,
-              right: 0,
-              child: Text(
-                _activePointer == null
-                    ? 'PLUNGE'
-                    : '${(_charge * 100).round()}%',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: widget.color,
-                  fontSize: 9,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 0.1,
-                ),
-              ),
-            ),
-            // Engraved spring rod. The finger moves the metal thumb down it,
-            // making pull distance and launch power immediately obvious.
-            Positioned(
-              top: 37,
-              bottom: 15,
-              left: 28,
-              child: Container(
-                width: 7,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: <Color>[
-                      Color(0xFF243348),
-                      Color(0xFFADCAD7),
-                      Color(0xFF273749),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 36 + _charge * 67,
-              left: 7,
-              child: Container(
-                width: 49,
-                height: 31,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: <Color>[
-                      const Color(0xFF2A3646),
-                      widget.color.withValues(alpha: 0.92),
-                      const Color(0xFF24344D),
-                    ],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(13),
-                  border: Border.all(
-                    color: const Color(0xFFF1F7FC).withValues(alpha: 0.66),
-                  ),
-                  boxShadow: <BoxShadow>[
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.65),
-                      blurRadius: 4,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.keyboard_double_arrow_down_rounded,
-                  size: 22,
-                  color: Color(0xFF061120),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 3,
-              left: 0,
-              right: 0,
-              child: Text(
-                _activePointer == null ? 'DRAG ↓' : 'LET GO',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: widget.color.withValues(alpha: 0.86),
-                  fontSize: 8,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}

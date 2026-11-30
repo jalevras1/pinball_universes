@@ -63,7 +63,10 @@ class PinballTableInfo {
   final List<String> modeNames;
 
   String get storageKey => 'pinball_best_${id.name}';
-  String get coverAsset => 'assets/universe_covers/${universe.name}.png';
+  // The selection card now shows THIS board's actual rebuilt hardware,
+  // instead of a shared universe painting that differs from gameplay.
+  String get coverAsset =>
+      'assets/gameplay/board_menus/${id.name}_menu.webp';
 }
 
 const pinballTables = <PinballTableInfo>[

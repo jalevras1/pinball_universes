@@ -13,7 +13,7 @@ import 'approved_board_geometry.dart';
 import 'artwork_ramp_network.dart';
 import 'flipper_art_profile.dart';
 import 'upper_return_lane.dart';
-import 'upper_return_art.dart';
+import 'machine_passages.dart';
 import 'arcade_objectives.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
@@ -73,6 +73,10 @@ class _Ball {
   int switchyardLane = -1;
   double switchyardDistance = 0;
   double switchyardCooldown = 0;
+  int passageIndex = -1;
+  double passageDistance = 0;
+  double passageSpeed = 0;
+  double passageCooldown = 0;
   final List<Offset> trail = <Offset>[];
   final Map<int, double> lastBumperHit = <int, double>{};
 }
@@ -133,6 +137,15 @@ class PinballGame extends FlameGame {
   late final List<ArtworkRamp> _artworkRamps =
       ArtworkRampNetwork.forTable(table.id);
   late final ArcadeObjectives _objectives = ArcadeObjectives(table);
+  late final List<MachinePassage> _machinePassages =
+      MachinePassageCatalog.forBoard(table.id);
+  @visibleForTesting
+  List<MachinePassage> get debugMachinePassages => _machinePassages;
+  @visibleForTesting
+  bool get debugBallInMachinePassage =>
+      _balls.any((ball) => ball.passageIndex >= 0);
+  @visibleForTesting
+  int get debugLastMachinePassageExit => _lastMachinePassageExit;
 
   @visibleForTesting
   ArcadeObjectives get debugObjectives => _objectives;
@@ -293,6 +306,18 @@ class PinballGame extends FlameGame {
         debugPlaceBall(mouth + const Offset(0, 13), const Offset(0, -620));
         leftPressed = false;
         rightPressed = false;
+      case PinballDeveloperScenario.testMachineTunnel:
+      case PinballDeveloperScenario.testMachineLoop:
+        final side = scenario == PinballDeveloperScenario.testMachineTunnel
+            ? 0 : 1;
+        final route = _machinePassages[side];
+        final tangent = route.entryDirection / route.entryDirection.distance;
+        debugPlaceBall(
+          route.entrance - tangent * 14,
+          tangent * 530,
+        );
+        leftPressed = false;
+        rightPressed = false;
       case PinballDeveloperScenario.dropTargetBank:
         final index = _objectives.targets.indexWhere(
           (t) => _objectives.healthAt(_objectives.targets.indexOf(t)) > 0,
@@ -407,6 +432,7 @@ class PinballGame extends FlameGame {
   int _citadelLockedBalls = 0;
   bool _citadelReleased = false;
   int _lastArtworkRampExit = -1;
+  int _lastMachinePassageExit = -1;
   int _switchyardLastExitSide = -1;
   int _score = 0;
   int _ballsToPlay = 3;
@@ -504,7 +530,7 @@ class PinballGame extends FlameGame {
     // Gameplay uses a cover with baked-in paddles removed. The active flipper
     // sprites are cut from the very same original approved artwork.
     _backplateSprite = await _loadSprite(
-      'assets/gameplay/clean_covers/${table.universe.name}_clean.webp',
+      'assets/gameplay/board_rebuild/${table.id.name}_mechanical.webp',
       1024,
     );
     if (_backplateSprite != null) {
@@ -682,6 +708,7 @@ class PinballGame extends FlameGame {
     _citadelReleased = false;
     _switchyardLastExitSide = -1;
     _lastArtworkRampExit = -1;
+    _lastMachinePassageExit = -1;
     _impacts.clear();
     _bumperLastGlow.clear();
     _slingLeftFlashUntil = -1;
@@ -754,6 +781,35 @@ class PinballGame extends FlameGame {
 
     for (final ball in List<_Ball>.of(_balls)) {
       if (ball.inShooter) continue;
+      // Independent machine height layer. A covered ball moves continuously
+      // along the inbuilt path, never striking unrelated guides below it.
+      if (ball.passageIndex >= 0) {
+        final side = ball.passageIndex;
+        final passage = _machinePassages[side];
+        final result = passage.advance(
+          ball.passageDistance, dt, ball.passageSpeed,
+        );
+        ball.position = result.position;
+        ball.passageDistance = result.distance;
+        ball.velocity = Offset.zero;
+        if (result.complete) {
+          ball.passageIndex = -1;
+          ball.passageCooldown = MachinePassage.cooldownSeconds;
+          ball.velocity = passage.releaseVelocity(ball.passageSpeed);
+          _lastMachinePassageExit = side;
+          _registerHit(passage.award);
+          _announce('${passage.id.split('_').last.toUpperCase()} PASSAGE '
+              '+${passage.award}', seconds: 1.6);
+          _pulse(passage.exit, table.accent, size: 2.0);
+          _logDeveloperEvent('MACHINE PASSAGE EXIT ${passage.id}');
+          audio?.play(PinballSound.award);
+        }
+        ball.trail.add(ball.position);
+        if (ball.trail.length > 7) ball.trail.removeAt(0);
+        continue;
+      }
+      ball.passageCooldown =
+          math.max(0, ball.passageCooldown - dt);
       // Illustrated side ramps are real upper layers: no lower-deck bounce or
       // drain events while riding the exact original art centerline.
       if (ball.artworkRampIndex >= 0) {
@@ -963,6 +1019,32 @@ class PinballGame extends FlameGame {
         break;
       }
       if (ball.artworkRampIndex >= 0) continue;
+      // Captures happen BEFORE the lower deck's collision rails. Covered
+      // tunnel mouths have actual entrance geometry and usable outlets.
+      for (var i = 0; i < _machinePassages.length; i++) {
+        final passage = _machinePassages[i];
+        if (!passage.canEnter(
+          previous: previousPosition,
+          current: ball.position,
+          velocity: ball.velocity,
+          cooldown: ball.passageCooldown,
+        )) continue;
+        ball.passageIndex = i;
+        ball.passageDistance = 0;
+        ball.passageSpeed = passage.speedFor(ball.velocity);
+        ball.position = passage.entrance;
+        ball.velocity = Offset.zero;
+        ball.trail.clear();
+        _pulse(passage.entrance, table.secondary, size: 1.5);
+        _logDeveloperEvent('MACHINE PASSAGE ENTER ${passage.id}');
+        if (passage.kind == PassageKind.portal) {
+          audio?.play(PinballSound.portal);
+        } else {
+          audio?.play(PinballSound.gate);
+        }
+        break;
+      }
+      if (ball.passageIndex >= 0) continue;
       if (table.id == PinballTableId.moonfallSanctuary &&
           MoonbridgeRamp.canEnter(
             ball.position, ball.velocity, cooldown: ball.moonbridgeCooldown,
@@ -1197,11 +1279,8 @@ class PinballGame extends FlameGame {
     switch (table.universe) {
       case PinballUniverseId.celestial:
         if (table.variant == 0) {
-          // Purple lower return target -> upper-right starfield vortex
-          // traced directly from the approved celestial cover art.
-          _portal(ball,
-            ApprovedArtworkCatalog.sourcePixelToWorld(161, 818),
-            ApprovedArtworkCatalog.sourcePixelToWorld(868, 331));
+          // The illustrated violet gateway is now served by its continuously
+          // traversed machine passage. No instant ball teleport is allowed.
         } else if (table.variant == 1) {
           _gravityWell(ball, const Offset(114, 359), radius: 115, pull: 255);
           _gravityWell(ball, const Offset(285, 187), radius: 80, pull: 160);
@@ -1225,7 +1304,8 @@ class PinballGame extends FlameGame {
             }
           }
         } else if (table.variant == 1) {
-          _portal(ball, const Offset(100, 392), const Offset(280, 147));
+          // Quantum relay doorways use the measured covered passage instead
+          // of jumping directly between disconnected points.
         } else {
           _gravityWell(ball, const Offset(200, 297), radius: 110, pull: 190);
           final x = 200.0 + 46 * math.sin(_time * 1.9);
@@ -1255,18 +1335,6 @@ class PinballGame extends FlameGame {
           _movingGear(ball, Offset(255 - shift * 0.6, 471));
         }
     }
-  }
-
-  void _portal(_Ball ball, Offset entrance, Offset exit) {
-    if (ball.portalCooldown > 0 || (ball.position - entrance).distance > 23)
-      return;
-    ball.position = exit;
-    ball.velocity = const Offset(-120, -500);
-    ball.portalCooldown = 1.1;
-    _pulse(entrance, table.secondary, size: 2.3);
-    _pulse(exit, table.accent, size: 2.3);
-    audio?.play(PinballSound.portal);
-    _registerHit(1200);
   }
 
   void _gravityWell(
@@ -1638,12 +1706,10 @@ class PinballGame extends FlameGame {
       _drawTableDecor(c);
     }
 
-    // This painted, theme-matched chute is EXACTLY the ball return polyline.
-    // Where original illustrations lack a clear shooter exit, it creates a
-    // visible, physically credible transition instead of an invisible hop.
-    UpperReturnArt.draw(
-      c, table, carryingBall: debugBallInUpperReturn,
-    );
+    // The precise physical shooter return, loops and covered passages are
+    // engraved directly into THIS table's rebuilt artwork—not floating
+    // Flutter overlays over an unrelated picture.
+    _drawIntegratedSpringCharge(c);
 
     for (final rail in _rails) {
       _drawMachineRail(c,rail);
@@ -1717,6 +1783,17 @@ class PinballGame extends FlameGame {
     if (!_approvedArtworkEnabled) _drawPlunger(c);
 
     for (final ball in _balls) {
+      if (ball.passageIndex >= 0 &&
+          _machinePassages[ball.passageIndex]
+              .hiddenAt(ball.passageDistance)) {
+        // Covered-level travel shows a small embedded lane indicator, never
+        // a ball apparently sitting on top of a solid tunnel roof.
+        c.drawCircle(
+          ball.position, 3.0,
+          Paint()..color=table.secondary.withValues(alpha:0.55),
+        );
+        continue;
+      }
       for (var i = 0; i < ball.trail.length; i++) {
         final alpha = (i + 1) / (ball.trail.length + 1) * 0.22;
         c.drawCircle(
@@ -2271,6 +2348,22 @@ class PinballGame extends FlameGame {
           : _slingRightIdle,
       const Rect.fromLTWH(210, 508, 96, 112),
     );
+  }
+
+  void _drawIntegratedSpringCharge(Canvas c) {
+    final charge = plunger.charge;
+    if (charge <= 0) return;
+    // The original machine's spring, shaft and knob remain in its own art.
+    // A tiny row of charged coil reflections is the entire feedback display:
+    // no UI overlay, duplicated spring, or separate draggable rectangle.
+    final segments = (charge * 6).ceil();
+    for (var i = 0; i < segments; i++) {
+      final y = 652.0 - i * 10.0;
+      c.drawCircle(
+        Offset(362, y), 1.7 + (charge * 1.2),
+        Paint()..color = table.accent.withValues(alpha: 0.75),
+      );
+    }
   }
 
   void _drawArtworkFlipper(Canvas c, bool left, double lift) {

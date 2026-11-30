@@ -1,0 +1,1165 @@
+{
+  "version": "027",
+  "world_image_rect": [
+    12.0,
+    12.0,
+    376.0,
+    736.0
+  ],
+  "source_resolution": [
+    1024,
+    1536
+  ],
+  "shooter": {
+    "ready": [
+      352,
+      653
+    ],
+    "exit": [
+      352,
+      198
+    ]
+  },
+  "boards": {
+    "astralOrrery": {
+      "universe": "celestial",
+      "routes": [
+        {
+          "name": "Zodiac underpass",
+          "kind": "tunnel",
+          "points": [
+            [
+              91,
+              414
+            ],
+            [
+              100,
+              396
+            ],
+            [
+              132,
+              380
+            ],
+            [
+              174,
+              358
+            ],
+            [
+              208,
+              323
+            ],
+            [
+              247,
+              291
+            ],
+            [
+              272,
+              262
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -80,
+            260
+          ],
+          "award": 450
+        },
+        {
+          "name": "Orrery loop",
+          "kind": "loop",
+          "points": [
+            [
+              240,
+              315
+            ],
+            [
+              265,
+              289
+            ],
+            [
+              266,
+              253
+            ],
+            [
+              238,
+              228
+            ],
+            [
+              207,
+              221
+            ],
+            [
+              164,
+              242
+            ],
+            [
+              127,
+              270
+            ],
+            [
+              118,
+              303
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -140,
+            250
+          ],
+          "award": 600
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          348,
+          169
+        ],
+        [
+          339,
+          156
+        ],
+        [
+          323,
+          144
+        ],
+        [
+          298,
+          140
+        ],
+        [
+          276,
+          158
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/astralOrrery_mechanical.webp"
+    },
+    "moonfallSanctuary": {
+      "universe": "celestial",
+      "routes": [
+        {
+          "name": "Lunar cave",
+          "kind": "tunnel",
+          "points": [
+            [
+              94,
+              438
+            ],
+            [
+              103,
+              411
+            ],
+            [
+              139,
+              398
+            ],
+            [
+              182,
+              370
+            ],
+            [
+              215,
+              339
+            ],
+            [
+              252,
+              305
+            ],
+            [
+              287,
+              291
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -150,
+            265
+          ],
+          "award": 450
+        },
+        {
+          "name": "Moon gate",
+          "kind": "doorway",
+          "points": [
+            [
+              285,
+              405
+            ],
+            [
+              272,
+              377
+            ],
+            [
+              252,
+              347
+            ],
+            [
+              220,
+              313
+            ],
+            [
+              171,
+              275
+            ],
+            [
+              137,
+              258
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -130,
+            250
+          ],
+          "award": 650
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          345,
+          172
+        ],
+        [
+          332,
+          157
+        ],
+        [
+          310,
+          156
+        ],
+        [
+          289,
+          169
+        ],
+        [
+          266,
+          187
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/moonfallSanctuary_mechanical.webp"
+    },
+    "nebulaTempest": {
+      "universe": "celestial",
+      "routes": [
+        {
+          "name": "Cloud tunnel",
+          "kind": "tunnel",
+          "points": [
+            [
+              89,
+              403
+            ],
+            [
+              110,
+              385
+            ],
+            [
+              147,
+              374
+            ],
+            [
+              190,
+              353
+            ],
+            [
+              217,
+              312
+            ],
+            [
+              244,
+              275
+            ],
+            [
+              272,
+              246
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -70,
+            270
+          ],
+          "award": 450
+        },
+        {
+          "name": "Storm spiral",
+          "kind": "loop",
+          "points": [
+            [
+              289,
+              400
+            ],
+            [
+              303,
+              355
+            ],
+            [
+              297,
+              304
+            ],
+            [
+              265,
+              268
+            ],
+            [
+              232,
+              260
+            ],
+            [
+              190,
+              284
+            ],
+            [
+              161,
+              318
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -160,
+            300
+          ],
+          "award": 700
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          345,
+          169
+        ],
+        [
+          329,
+          152
+        ],
+        [
+          307,
+          146
+        ],
+        [
+          281,
+          158
+        ],
+        [
+          259,
+          177
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/nebulaTempest_mechanical.webp"
+    },
+    "circuitVelocity": {
+      "universe": "neon",
+      "routes": [
+        {
+          "name": "Data bus underpass",
+          "kind": "tunnel",
+          "points": [
+            [
+              94,
+              444
+            ],
+            [
+              119,
+              420
+            ],
+            [
+              151,
+              383
+            ],
+            [
+              183,
+              356
+            ],
+            [
+              222,
+              326
+            ],
+            [
+              267,
+              295
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -115,
+            255
+          ],
+          "award": 450
+        },
+        {
+          "name": "Neon booster loop",
+          "kind": "loop",
+          "points": [
+            [
+              284,
+              415
+            ],
+            [
+              304,
+              370
+            ],
+            [
+              308,
+              335
+            ],
+            [
+              292,
+              292
+            ],
+            [
+              269,
+              269
+            ],
+            [
+              234,
+              270
+            ],
+            [
+              211,
+              302
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -180,
+            290
+          ],
+          "award": 600
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          347,
+          166
+        ],
+        [
+          334,
+          152
+        ],
+        [
+          313,
+          147
+        ],
+        [
+          287,
+          158
+        ],
+        [
+          264,
+          179
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/circuitVelocity_mechanical.webp"
+    },
+    "quantumGrid": {
+      "universe": "neon",
+      "routes": [
+        {
+          "name": "Subgrid maintenance tunnel",
+          "kind": "tunnel",
+          "points": [
+            [
+              105,
+              470
+            ],
+            [
+              120,
+              429
+            ],
+            [
+              147,
+              407
+            ],
+            [
+              192,
+              379
+            ],
+            [
+              239,
+              356
+            ],
+            [
+              270,
+              313
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -90,
+            268
+          ],
+          "award": 450
+        },
+        {
+          "name": "Quantum relay portal",
+          "kind": "portal",
+          "points": [
+            [
+              282,
+              424
+            ],
+            [
+              280,
+              396
+            ],
+            [
+              259,
+              377
+            ],
+            [
+              221,
+              353
+            ],
+            [
+              182,
+              315
+            ],
+            [
+              142,
+              279
+            ],
+            [
+              115,
+              249
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -160,
+            255
+          ],
+          "award": 750
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          347,
+          172
+        ],
+        [
+          336,
+          162
+        ],
+        [
+          316,
+          151
+        ],
+        [
+          293,
+          149
+        ],
+        [
+          268,
+          165
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/quantumGrid_mechanical.webp"
+    },
+    "reactorRush": {
+      "universe": "neon",
+      "routes": [
+        {
+          "name": "Coolant conduit",
+          "kind": "tunnel",
+          "points": [
+            [
+              90,
+              471
+            ],
+            [
+              114,
+              445
+            ],
+            [
+              149,
+              419
+            ],
+            [
+              173,
+              381
+            ],
+            [
+              207,
+              343
+            ],
+            [
+              249,
+              309
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -115,
+            265
+          ],
+          "award": 450
+        },
+        {
+          "name": "Reactor bypass",
+          "kind": "doorway",
+          "points": [
+            [
+              287,
+              433
+            ],
+            [
+              276,
+              395
+            ],
+            [
+              245,
+              362
+            ],
+            [
+              218,
+              336
+            ],
+            [
+              182,
+              309
+            ],
+            [
+              145,
+              272
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -115,
+            285
+          ],
+          "award": 700
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          348,
+          170
+        ],
+        [
+          334,
+          160
+        ],
+        [
+          315,
+          148
+        ],
+        [
+          294,
+          153
+        ],
+        [
+          274,
+          169
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/reactorRush_mechanical.webp"
+    },
+    "grandMechanism": {
+      "universe": "clockwork",
+      "routes": [
+        {
+          "name": "Gear service tunnel",
+          "kind": "tunnel",
+          "points": [
+            [
+              95,
+              441
+            ],
+            [
+              117,
+              417
+            ],
+            [
+              153,
+              390
+            ],
+            [
+              191,
+              358
+            ],
+            [
+              238,
+              336
+            ],
+            [
+              265,
+              299
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -125,
+            245
+          ],
+          "award": 450
+        },
+        {
+          "name": "Pendulum side loop",
+          "kind": "loop",
+          "points": [
+            [
+              277,
+              408
+            ],
+            [
+              298,
+              368
+            ],
+            [
+              293,
+              330
+            ],
+            [
+              261,
+              305
+            ],
+            [
+              213,
+              299
+            ],
+            [
+              173,
+              326
+            ],
+            [
+              142,
+              348
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -140,
+            265
+          ],
+          "award": 600
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          347,
+          170
+        ],
+        [
+          332,
+          161
+        ],
+        [
+          314,
+          149
+        ],
+        [
+          296,
+          151
+        ],
+        [
+          278,
+          167
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/grandMechanism_mechanical.webp"
+    },
+    "chronoCitadel": {
+      "universe": "clockwork",
+      "routes": [
+        {
+          "name": "Chrono service arch",
+          "kind": "tunnel",
+          "points": [
+            [
+              101,
+              444
+            ],
+            [
+              127,
+              422
+            ],
+            [
+              163,
+              392
+            ],
+            [
+              199,
+              372
+            ],
+            [
+              241,
+              349
+            ],
+            [
+              284,
+              313
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -130,
+            255
+          ],
+          "award": 450
+        },
+        {
+          "name": "Time-lock doorway",
+          "kind": "doorway",
+          "points": [
+            [
+              290,
+              416
+            ],
+            [
+              279,
+              387
+            ],
+            [
+              257,
+              351
+            ],
+            [
+              225,
+              323
+            ],
+            [
+              183,
+              302
+            ],
+            [
+              149,
+              283
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -120,
+            300
+          ],
+          "award": 750
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          346,
+          172
+        ],
+        [
+          328,
+          158
+        ],
+        [
+          311,
+          153
+        ],
+        [
+          287,
+          158
+        ],
+        [
+          273,
+          179
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/chronoCitadel_mechanical.webp"
+    },
+    "brassLabyrinth": {
+      "universe": "clockwork",
+      "routes": [
+        {
+          "name": "Labyrinth underpass",
+          "kind": "tunnel",
+          "points": [
+            [
+              97,
+              451
+            ],
+            [
+              110,
+              419
+            ],
+            [
+              143,
+              399
+            ],
+            [
+              185,
+              371
+            ],
+            [
+              221,
+              336
+            ],
+            [
+              254,
+              310
+            ]
+          ],
+          "entry_tangent": [
+            1,
+            -1
+          ],
+          "exit_velocity": [
+            -110,
+            290
+          ],
+          "award": 450
+        },
+        {
+          "name": "Secret brass loop",
+          "kind": "loop",
+          "points": [
+            [
+              291,
+              419
+            ],
+            [
+              307,
+              382
+            ],
+            [
+              303,
+              345
+            ],
+            [
+              276,
+              313
+            ],
+            [
+              236,
+              299
+            ],
+            [
+              198,
+              312
+            ],
+            [
+              165,
+              337
+            ]
+          ],
+          "entry_tangent": [
+            -1,
+            -1
+          ],
+          "exit_velocity": [
+            -145,
+            250
+          ],
+          "award": 700
+        }
+      ],
+      "upper_return": [
+        [
+          352,
+          198
+        ],
+        [
+          352,
+          190
+        ],
+        [
+          352,
+          182
+        ],
+        [
+          345,
+          173
+        ],
+        [
+          325,
+          163
+        ],
+        [
+          304,
+          155
+        ],
+        [
+          283,
+          164
+        ],
+        [
+          266,
+          180
+        ]
+      ],
+      "cover_asset": "assets/gameplay/board_rebuild/brassLabyrinth_mechanical.webp"
+    }
+  },
+  "plunger_knobs": {
+    "celestial": {
+      "crop": [
+        911,
+        1279,
+        1009,
+        1377
+      ],
+      "source_center": [
+        960.0,
+        1328.0
+      ]
+    },
+    "neon": {
+      "crop": [
+        894,
+        1391,
+        992,
+        1489
+      ],
+      "source_center": [
+        943.0,
+        1440.0
+      ]
+    },
+    "clockwork": {
+      "crop": [
+        904,
+        1232,
+        1002,
+        1330
+      ],
+      "source_center": [
+        953.0,
+        1281.0
+      ]
+    }
+  }
+}

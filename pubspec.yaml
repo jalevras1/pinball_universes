@@ -27,4 +27,6 @@ flutter:
     - assets/gameplay/mechanical/
     - assets/gameplay/clean_covers/
     - assets/gameplay/flippers/
+    - assets/gameplay/board_rebuild/
+    - assets/gameplay/board_menus/
     - assets/audio/
