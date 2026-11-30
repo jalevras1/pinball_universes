@@ -50,7 +50,7 @@ jobs:
       - name: Checkout candidate mechanical test build
         uses: actions/checkout@v4
         with:
-          ref: 3f72b91316442838133054e56ec776c21ea1cd02
+          ref: bff641e2d0d755cea692485eb327da74efbc89c6
           path: pinball_test
           persist-credentials: false
 
@@ -65,6 +65,13 @@ jobs:
       - name: Test new build physics and mechanics
         working-directory: pinball_test
         run: flutter test
+
+      - name: Report natural play accessibility for all nine boards
+        working-directory: pinball_test
+        run: |
+          set -o pipefail
+          flutter test test/natural_play_accessibility_test.dart --reporter expanded | tee natural_play_report.log
+          grep 'NATURAL_PLAY ' natural_play_report.log >> "$GITHUB_STEP_SUMMARY"
 
       - name: Compile new standalone phone browser test build
         working-directory: pinball_test
