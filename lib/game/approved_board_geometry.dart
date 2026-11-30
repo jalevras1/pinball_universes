@@ -51,6 +51,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(496, 591), pixelRadiusToWorld(49), 850),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(820, 247), sourcePixelToWorld(650, 359), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(83, 380), sourcePixelToWorld(125, 330), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(125, 330), sourcePixelToWorld(180, 355), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(180, 355), sourcePixelToWorld(252, 412), 6 * 376 / 1024, kicker: false),
@@ -58,7 +59,7 @@ class ApprovedArtworkCatalog {
         ApprovedGuide(sourcePixelToWorld(751, 360), sourcePixelToWorld(800, 300), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(800, 300), sourcePixelToWorld(856, 285), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(856, 285), sourcePixelToWorld(908, 335), 6 * 376 / 1024, kicker: false),
-        ApprovedGuide(sourcePixelToWorld(908, 335), sourcePixelToWorld(924, 436), 6 * 376 / 1024, kicker: false),
+        ApprovedGuide(sourcePixelToWorld(824, 335), sourcePixelToWorld(840, 436), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(133, 790), sourcePixelToWorld(250, 903), 5 * 376 / 1024, kicker: true),
         ApprovedGuide(sourcePixelToWorld(250, 903), sourcePixelToWorld(142, 890), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(881, 790), sourcePixelToWorld(776, 904), 5 * 376 / 1024, kicker: true),
@@ -113,10 +114,11 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(676, 739), pixelRadiusToWorld(39), 750),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(836, 237), sourcePixelToWorld(637, 361), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(92, 192), sourcePixelToWorld(175, 252), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(175, 252), sourcePixelToWorld(286, 316), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(740, 183), sourcePixelToWorld(827, 252), 6 * 376 / 1024, kicker: false),
-        ApprovedGuide(sourcePixelToWorld(827, 252), sourcePixelToWorld(912, 352), 6 * 376 / 1024, kicker: false),
+        ApprovedGuide(sourcePixelToWorld(827, 252), sourcePixelToWorld(854, 352), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(72, 516), sourcePixelToWorld(143, 590), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(143, 590), sourcePixelToWorld(230, 620), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(932, 491), sourcePixelToWorld(858, 580), 5 * 376 / 1024, kicker: false),
@@ -143,6 +145,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(717, 358), pixelRadiusToWorld(42), 650),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(844, 236), sourcePixelToWorld(645, 363), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(102, 275), sourcePixelToWorld(159, 343), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(159, 343), sourcePixelToWorld(229, 419), 6 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(915, 277), sourcePixelToWorld(863, 345), 6 * 376 / 1024, kicker: false),
@@ -170,6 +173,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(511, 774), pixelRadiusToWorld(57), 1050),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(844, 245), sourcePixelToWorld(651, 368), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(79, 298), sourcePixelToWorld(146, 353), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(146, 353), sourcePixelToWorld(251, 420), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(927, 302), sourcePixelToWorld(868, 354), 5 * 376 / 1024, kicker: false),
@@ -199,6 +203,7 @@ class ApprovedArtworkCatalog {
         ApprovedBumper(sourcePixelToWorld(515, 198), pixelRadiusToWorld(41), 700),
       ],
       guides: <ApprovedGuide>[
+        ApprovedGuide(sourcePixelToWorld(835, 231), sourcePixelToWorld(649, 361), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(107, 211), sourcePixelToWorld(188, 273), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(188, 273), sourcePixelToWorld(240, 378), 5 * 376 / 1024, kicker: false),
         ApprovedGuide(sourcePixelToWorld(920, 209), sourcePixelToWorld(827, 310), 5 * 376 / 1024, kicker: false),
@@ -276,10 +281,10 @@ class ApprovedArtworkCatalog {
       id: PinballTableId.brassLabyrinth, universe: PinballUniverseId.clockwork,
       feature: "Two independently gated brass tunnels / labyrinth keys",
       bumpers: <ApprovedBumper>[
-        ApprovedBumper(sourcePixelToWorld(350, 764), pixelRadiusToWorld(32), 450),
-        ApprovedBumper(sourcePixelToWorld(426, 762), pixelRadiusToWorld(32), 450),
-        ApprovedBumper(sourcePixelToWorld(593, 763), pixelRadiusToWorld(32), 450),
-        ApprovedBumper(sourcePixelToWorld(679, 764), pixelRadiusToWorld(32), 450),
+        ApprovedBumper(sourcePixelToWorld(355, 206), pixelRadiusToWorld(47), 450),
+        ApprovedBumper(sourcePixelToWorld(667, 207), pixelRadiusToWorld(47), 450),
+        ApprovedBumper(sourcePixelToWorld(342, 764), pixelRadiusToWorld(30), 500),
+        ApprovedBumper(sourcePixelToWorld(687, 763), pixelRadiusToWorld(30), 500),
       ],
       guides: <ApprovedGuide>[
         ApprovedGuide(sourcePixelToWorld(63, 335), sourcePixelToWorld(130, 282), 5 * 376 / 1024, kicker: false),
