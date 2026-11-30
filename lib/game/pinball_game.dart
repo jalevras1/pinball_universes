@@ -15,6 +15,7 @@ import 'flipper_art_profile.dart';
 import 'upper_return_lane.dart';
 import 'machine_passages.dart';
 import 'arcade_objectives.dart';
+import 'rollover_bank.dart';
 import 'arcade_contact.dart';
 import 'multiball_contact.dart';
 import 'brass_switchyard.dart';
@@ -143,6 +144,9 @@ class PinballGame extends FlameGame {
   late final List<ArtworkRamp> _artworkRamps =
       ArtworkRampNetwork.forTable(table.id);
   late final ArcadeObjectives _objectives = ArcadeObjectives(table);
+  late final RolloverBank _rolloverBank = RolloverBank(table.id);
+  @visibleForTesting
+  RolloverBank get debugRolloverBank => _rolloverBank;
   late final List<MachinePassage> _machinePassages =
       MachinePassageCatalog.forBoard(table.id);
   @visibleForTesting
@@ -705,6 +709,7 @@ class PinballGame extends FlameGame {
     _score = 0;
     _hits = 0;
     _objectives.reset();
+    _rolloverBank.reset();
     _lastBankGlow = -100;
     _ballsToPlay = 3;
     _finished = false;
@@ -748,7 +753,7 @@ class PinballGame extends FlameGame {
       isPaused: _paused,
       isMultiball: _balls.length > 1,
       awardLabel: _awardTextUntil > _time ? _awardText : '',
-      objectiveLabel: _objectives.hudLabel,
+      objectiveLabel: '${_objectives.hudLabel}  •  LANES ${_rolloverBank.litCount}/3',
     );
   }
 
@@ -773,6 +778,7 @@ class PinballGame extends FlameGame {
             (ball.position - target.center).distance <=
                 target.radius + _ballRadius + 2));
     if (_objectives.tick(_time, canRestore: bankClear)) _notifyHud();
+    if (_rolloverBank.tick(_time)) _notifyHud();
     if (_awardText.isNotEmpty && _time >= _awardTextUntil) {
       _awardText = '';
       _notifyHud();
@@ -1087,18 +1093,6 @@ class PinballGame extends FlameGame {
         // No under-track or lower-deck contacts on this fixed step.
         continue;
       }
-      if (_arcadeLayout && (previousPosition.dy-95)*(ball.position.dy-95)<0) {
-        for(var lane=0;lane<3;lane++) {
-          final center=142.0+lane*58;
-          final key=-2000-lane;
-          if ((ball.position.dx-center).abs()<=10 && _time-(ball.lastBumperHit[key]??-100)>0.4) {
-            ball.lastBumperHit[key]=_time;
-            _pulse(Offset(center,95),table.accent);
-            _registerHit(150);
-          }
-        }
-      }
-
       // Active drop targets have their own real ball collision envelopes.
       // Test before decorative guide rails so art-matched jewels are hittable.
       final beforeTargets = ball.position;
@@ -1188,6 +1182,7 @@ class PinballGame extends FlameGame {
           );
         }
       }
+      _resolveRolloverSwitches(previousPosition, ball.position);
       if (_captureCitadelBall(ball)) continue;
       if (_resolveBrassSwitchyard(ball, previousPosition)) continue;
       final beforeSpecial = ball.position;
@@ -1243,6 +1238,22 @@ class PinballGame extends FlameGame {
       } else {
         _prepareBall();
       }
+    }
+  }
+
+  void _resolveRolloverSwitches(Offset previous, Offset current) {
+    for (var index = 0; index < _rolloverBank.switches.length; index++) {
+      final award = _rolloverBank.cross(index, previous, current, _time);
+      if (award == null) continue;
+      final center = _rolloverBank.switches[index].center;
+      _registerHit(award.points);
+      _announce(award.completed
+          ? 'LANE BANK COMPLETE +${award.points}'
+          : 'ROLLOVER ${index + 1} +${award.points}');
+      _pulse(center, table.accent, size: award.completed ? 2.3 : 0.8);
+      audio?.play(PinballSound.gate);
+      _logDeveloperEvent('ROLLOVER ${index + 1} +${award.points}');
+      _notifyHud();
     }
   }
 
@@ -1886,6 +1897,7 @@ class PinballGame extends FlameGame {
       }
     }
 
+    _drawRolloverInserts(c);
     _drawArcadeDropTargets(c);
     _drawImpacts(c);
 
@@ -1985,6 +1997,18 @@ class PinballGame extends FlameGame {
     canvas.rotate(angle);
     _drawCenteredSprite(canvas, image, Offset.zero, radius);
     canvas.restore();
+  }
+
+  void _drawRolloverInserts(Canvas c) {
+    for (var i = 0; i < _rolloverBank.switches.length; i++) {
+      final lane = _rolloverBank.switches[i];
+      final rect = Rect.fromCenter(center: lane.center,
+          width: lane.halfWidth * 2, height: 6);
+      final rim = RRect.fromRectAndRadius(rect, const Radius.circular(3));
+      c.drawRRect(rim, Paint()..color = const Color(0xFF282C35));
+      c.drawRRect(rim.deflate(1.1), Paint()..color = table.accent
+          .withValues(alpha: _rolloverBank.isLit(i) ? 0.95 : 0.22));
+    }
   }
 
   void _drawArcadeDropTargets(Canvas c) {
@@ -2434,11 +2458,7 @@ class PinballGame extends FlameGame {
         c.drawCircle(p,1.6,Paint()..color=const Color(0xFFF6E8D1));
       }
     }
-    for(final x in [142.0,200.0,258.0]) {
-      final lamp=RRect.fromRectAndRadius(Rect.fromCenter(center:Offset(x,95),width:20,height:9),const Radius.circular(4));
-      c.drawRRect(lamp,Paint()..color=const Color(0xFF171C29));
-      c.drawRRect(lamp.deflate(2),Paint()..color=table.secondary.withValues(alpha:0.75));
-    }
+
   }
   void _drawAlignedSlingshots(Canvas c) {
     if (!_arcadeLayout) return;
