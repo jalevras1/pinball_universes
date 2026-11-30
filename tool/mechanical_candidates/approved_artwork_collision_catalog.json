@@ -1,0 +1,3173 @@
+{
+  "source_covers": {
+    "celestial": "assets/universe_covers/celestial.png",
+    "neon": "assets/universe_covers/neon.png",
+    "clockwork": "assets/universe_covers/clockwork.png"
+  },
+  "art_size_px": [
+    1024,
+    1536
+  ],
+  "world_rect": {
+    "left": 12,
+    "top": 12,
+    "width": 376,
+    "height": 736
+  },
+  "generator": "build_blueprints.py",
+  "important": "Image landmark positions are hand-traced estimates from the exact approved universe cover artwork. Further gameplay/photo QA needed for each board. Devices with no directly matching art still require stand-alone premium sprites, not relabeling.",
+  "boards": {
+    "astralOrrery": {
+      "universe": "celestial",
+      "title": "Astral Orrery",
+      "feature": "Starfield crystal triangle / orbital side channels",
+      "bumpers": [
+        {
+          "art_px": [
+            399,
+            486
+          ],
+          "center_world": [
+            158.5078,
+            244.875
+          ],
+          "radius_px": 44,
+          "radius_world": 18.456,
+          "points": 500
+        },
+        {
+          "art_px": [
+            597,
+            487
+          ],
+          "center_world": [
+            231.2109,
+            245.3542
+          ],
+          "radius_px": 44,
+          "radius_world": 18.456,
+          "points": 700
+        },
+        {
+          "art_px": [
+            496,
+            591
+          ],
+          "center_world": [
+            194.125,
+            295.1875
+          ],
+          "radius_px": 49,
+          "radius_world": 20.553,
+          "points": 850
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            83,
+            380
+          ],
+          "b_px": [
+            125,
+            330
+          ],
+          "a_world": [
+            42.4766,
+            194.0833
+          ],
+          "b_world": [
+            57.8984,
+            170.125
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            125,
+            330
+          ],
+          "b_px": [
+            180,
+            355
+          ],
+          "a_world": [
+            57.8984,
+            170.125
+          ],
+          "b_world": [
+            78.0938,
+            182.1042
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            180,
+            355
+          ],
+          "b_px": [
+            252,
+            412
+          ],
+          "a_world": [
+            78.0938,
+            182.1042
+          ],
+          "b_world": [
+            104.5312,
+            209.4167
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            252,
+            412
+          ],
+          "b_px": [
+            265,
+            482
+          ],
+          "a_world": [
+            104.5312,
+            209.4167
+          ],
+          "b_world": [
+            109.3047,
+            242.9583
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            751,
+            360
+          ],
+          "b_px": [
+            800,
+            300
+          ],
+          "a_world": [
+            287.7578,
+            184.5
+          ],
+          "b_world": [
+            305.75,
+            155.75
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            800,
+            300
+          ],
+          "b_px": [
+            856,
+            285
+          ],
+          "a_world": [
+            305.75,
+            155.75
+          ],
+          "b_world": [
+            326.3125,
+            148.5625
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            856,
+            285
+          ],
+          "b_px": [
+            908,
+            335
+          ],
+          "a_world": [
+            326.3125,
+            148.5625
+          ],
+          "b_world": [
+            345.4062,
+            172.5208
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            908,
+            335
+          ],
+          "b_px": [
+            924,
+            436
+          ],
+          "a_world": [
+            345.4062,
+            172.5208
+          ],
+          "b_world": [
+            351.2812,
+            220.9167
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            133,
+            790
+          ],
+          "b_px": [
+            250,
+            903
+          ],
+          "a_world": [
+            60.8359,
+            390.5417
+          ],
+          "b_world": [
+            103.7969,
+            444.6875
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            250,
+            903
+          ],
+          "b_px": [
+            142,
+            890
+          ],
+          "a_world": [
+            103.7969,
+            444.6875
+          ],
+          "b_world": [
+            64.1406,
+            438.4583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            881,
+            790
+          ],
+          "b_px": [
+            776,
+            904
+          ],
+          "a_world": [
+            335.4922,
+            390.5417
+          ],
+          "b_world": [
+            296.9375,
+            445.1667
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            776,
+            904
+          ],
+          "b_px": [
+            869,
+            889
+          ],
+          "a_world": [
+            296.9375,
+            445.1667
+          ],
+          "b_world": [
+            331.0859,
+            437.9792
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            140,
+            980
+          ],
+          "b_px": [
+            141,
+            1100
+          ],
+          "a_world": [
+            63.4062,
+            481.5833
+          ],
+          "b_world": [
+            63.7734,
+            539.0833
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            141,
+            1100
+          ],
+          "b_px": [
+            290,
+            1170
+          ],
+          "a_world": [
+            63.7734,
+            539.0833
+          ],
+          "b_world": [
+            118.4844,
+            572.625
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            884,
+            980
+          ],
+          "b_px": [
+            881,
+            1101
+          ],
+          "a_world": [
+            336.5938,
+            481.5833
+          ],
+          "b_world": [
+            335.4922,
+            539.5625
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            881,
+            1101
+          ],
+          "b_px": [
+            728,
+            1170
+          ],
+          "a_world": [
+            335.4922,
+            539.5625
+          ],
+          "b_world": [
+            279.3125,
+            572.625
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            512,
+            215
+          ],
+          "center_world": [
+            200.0,
+            115.0208
+          ],
+          "name": "ORRERY"
+        },
+        {
+          "art_px": [
+            868,
+            331
+          ],
+          "center_world": [
+            330.7188,
+            170.6042
+          ],
+          "name": "STAR PORTAL"
+        },
+        {
+          "art_px": [
+            161,
+            818
+          ],
+          "center_world": [
+            71.1172,
+            403.9583
+          ],
+          "name": "CONSTELLATION TARGET"
+        }
+      ]
+    },
+    "moonfallSanctuary": {
+      "universe": "celestial",
+      "title": "Moonfall Sanctuary",
+      "feature": "Asymmetric lunar upper arc / inclined moonbridge",
+      "bumpers": [
+        {
+          "art_px": [
+            396,
+            478
+          ],
+          "center_world": [
+            157.4062,
+            241.0417
+          ],
+          "radius_px": 42,
+          "radius_world": 17.617,
+          "points": 650
+        },
+        {
+          "art_px": [
+            602,
+            483
+          ],
+          "center_world": [
+            233.0469,
+            243.4375
+          ],
+          "radius_px": 40,
+          "radius_world": 16.778,
+          "points": 700
+        },
+        {
+          "art_px": [
+            490,
+            599
+          ],
+          "center_world": [
+            191.9219,
+            299.0208
+          ],
+          "radius_px": 50,
+          "radius_world": 20.973,
+          "points": 1050
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            99,
+            225
+          ],
+          "b_px": [
+            136,
+            190
+          ],
+          "a_world": [
+            48.3516,
+            119.8125
+          ],
+          "b_world": [
+            61.9375,
+            103.0417
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            136,
+            190
+          ],
+          "b_px": [
+            251,
+            184
+          ],
+          "a_world": [
+            61.9375,
+            103.0417
+          ],
+          "b_world": [
+            104.1641,
+            100.1667
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            251,
+            184
+          ],
+          "b_px": [
+            305,
+            244
+          ],
+          "a_world": [
+            104.1641,
+            100.1667
+          ],
+          "b_world": [
+            123.9922,
+            128.9167
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            727,
+            193
+          ],
+          "b_px": [
+            810,
+            154
+          ],
+          "a_world": [
+            278.9453,
+            104.4792
+          ],
+          "b_world": [
+            309.4219,
+            85.7917
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            810,
+            154
+          ],
+          "b_px": [
+            900,
+            202
+          ],
+          "a_world": [
+            309.4219,
+            85.7917
+          ],
+          "b_world": [
+            342.4688,
+            108.7917
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            900,
+            202
+          ],
+          "b_px": [
+            943,
+            295
+          ],
+          "a_world": [
+            342.4688,
+            108.7917
+          ],
+          "b_world": [
+            358.2578,
+            153.3542
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            135,
+            711
+          ],
+          "b_px": [
+            213,
+            671
+          ],
+          "a_world": [
+            61.5703,
+            352.6875
+          ],
+          "b_world": [
+            90.2109,
+            333.5208
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            213,
+            671
+          ],
+          "b_px": [
+            299,
+            706
+          ],
+          "a_world": [
+            90.2109,
+            333.5208
+          ],
+          "b_world": [
+            121.7891,
+            350.2917
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            693,
+            670
+          ],
+          "b_px": [
+            788,
+            719
+          ],
+          "a_world": [
+            266.4609,
+            333.0417
+          ],
+          "b_world": [
+            301.3438,
+            356.5208
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            145,
+            983
+          ],
+          "b_px": [
+            183,
+            1076
+          ],
+          "a_world": [
+            65.2422,
+            483.0208
+          ],
+          "b_world": [
+            79.1953,
+            527.5833
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            183,
+            1076
+          ],
+          "b_px": [
+            283,
+            1140
+          ],
+          "a_world": [
+            79.1953,
+            527.5833
+          ],
+          "b_world": [
+            115.9141,
+            558.25
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            838,
+            986
+          ],
+          "b_px": [
+            798,
+            1085
+          ],
+          "a_world": [
+            319.7031,
+            484.4583
+          ],
+          "b_world": [
+            305.0156,
+            531.8958
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            798,
+            1085
+          ],
+          "b_px": [
+            708,
+            1146
+          ],
+          "a_world": [
+            305.0156,
+            531.8958
+          ],
+          "b_world": [
+            271.9688,
+            561.125
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            750,
+            253
+          ],
+          "center_world": [
+            287.3906,
+            133.2292
+          ],
+          "name": "MOON ARC"
+        },
+        {
+          "art_px": [
+            251,
+            671
+          ],
+          "center_world": [
+            104.1641,
+            333.5208
+          ],
+          "name": "TIDAL WELL"
+        },
+        {
+          "art_px": [
+            512,
+            904
+          ],
+          "center_world": [
+            200.0,
+            445.1667
+          ],
+          "name": "MOONBRIDGE EXIT"
+        }
+      ]
+    },
+    "nebulaTempest": {
+      "universe": "celestial",
+      "title": "Nebula Tempest",
+      "feature": "Storm diagonals / twin offset stellar channels",
+      "bumpers": [
+        {
+          "art_px": [
+            365,
+            471
+          ],
+          "center_world": [
+            146.0234,
+            237.6875
+          ],
+          "radius_px": 41,
+          "radius_world": 17.198,
+          "points": 550
+        },
+        {
+          "art_px": [
+            633,
+            490
+          ],
+          "center_world": [
+            244.4297,
+            246.7917
+          ],
+          "radius_px": 42,
+          "radius_world": 17.617,
+          "points": 650
+        },
+        {
+          "art_px": [
+            410,
+            637
+          ],
+          "center_world": [
+            162.5469,
+            317.2292
+          ],
+          "radius_px": 39,
+          "radius_world": 16.359,
+          "points": 650
+        },
+        {
+          "art_px": [
+            676,
+            739
+          ],
+          "center_world": [
+            260.2188,
+            366.1042
+          ],
+          "radius_px": 39,
+          "radius_world": 16.359,
+          "points": 750
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            92,
+            192
+          ],
+          "b_px": [
+            175,
+            252
+          ],
+          "a_world": [
+            45.7812,
+            104.0
+          ],
+          "b_world": [
+            76.2578,
+            132.75
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            175,
+            252
+          ],
+          "b_px": [
+            286,
+            316
+          ],
+          "a_world": [
+            76.2578,
+            132.75
+          ],
+          "b_world": [
+            117.0156,
+            163.4167
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            740,
+            183
+          ],
+          "b_px": [
+            827,
+            252
+          ],
+          "a_world": [
+            283.7188,
+            99.6875
+          ],
+          "b_world": [
+            315.6641,
+            132.75
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            827,
+            252
+          ],
+          "b_px": [
+            912,
+            352
+          ],
+          "a_world": [
+            315.6641,
+            132.75
+          ],
+          "b_world": [
+            346.875,
+            180.6667
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            72,
+            516
+          ],
+          "b_px": [
+            143,
+            590
+          ],
+          "a_world": [
+            38.4375,
+            259.25
+          ],
+          "b_world": [
+            64.5078,
+            294.7083
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            143,
+            590
+          ],
+          "b_px": [
+            230,
+            620
+          ],
+          "a_world": [
+            64.5078,
+            294.7083
+          ],
+          "b_world": [
+            96.4531,
+            309.0833
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            932,
+            491
+          ],
+          "b_px": [
+            858,
+            580
+          ],
+          "a_world": [
+            354.2188,
+            247.2708
+          ],
+          "b_world": [
+            327.0469,
+            289.9167
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            858,
+            580
+          ],
+          "b_px": [
+            770,
+            629
+          ],
+          "a_world": [
+            327.0469,
+            289.9167
+          ],
+          "b_world": [
+            294.7344,
+            313.3958
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            138,
+            935
+          ],
+          "b_px": [
+            201,
+            1035
+          ],
+          "a_world": [
+            62.6719,
+            460.0208
+          ],
+          "b_world": [
+            85.8047,
+            507.9375
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            201,
+            1035
+          ],
+          "b_px": [
+            306,
+            1118
+          ],
+          "a_world": [
+            85.8047,
+            507.9375
+          ],
+          "b_world": [
+            124.3594,
+            547.7083
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            890,
+            974
+          ],
+          "b_px": [
+            839,
+            1060
+          ],
+          "a_world": [
+            338.7969,
+            478.7083
+          ],
+          "b_world": [
+            320.0703,
+            519.9167
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            839,
+            1060
+          ],
+          "b_px": [
+            739,
+            1130
+          ],
+          "a_world": [
+            320.0703,
+            519.9167
+          ],
+          "b_world": [
+            283.3516,
+            553.4583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            509,
+            266
+          ],
+          "center_world": [
+            198.8984,
+            139.4583
+          ],
+          "name": "STORM CORE"
+        },
+        {
+          "art_px": [
+            235,
+            655
+          ],
+          "center_world": [
+            98.2891,
+            325.8542
+          ],
+          "name": "LEFT STORM"
+        },
+        {
+          "art_px": [
+            801,
+            655
+          ],
+          "center_world": [
+            306.1172,
+            325.8542
+          ],
+          "name": "RIGHT STORM"
+        }
+      ]
+    },
+    "circuitVelocity": {
+      "universe": "neon",
+      "title": "Circuit Velocity",
+      "feature": "Five neon pop targets / acceleration arrow chute",
+      "bumpers": [
+        {
+          "art_px": [
+            394,
+            219
+          ],
+          "center_world": [
+            156.6719,
+            116.9375
+          ],
+          "radius_px": 43,
+          "radius_world": 18.037,
+          "points": 600
+        },
+        {
+          "art_px": [
+            626,
+            218
+          ],
+          "center_world": [
+            241.8594,
+            116.4583
+          ],
+          "radius_px": 43,
+          "radius_world": 18.037,
+          "points": 600
+        },
+        {
+          "art_px": [
+            316,
+            359
+          ],
+          "center_world": [
+            128.0312,
+            184.0208
+          ],
+          "radius_px": 42,
+          "radius_world": 17.617,
+          "points": 650
+        },
+        {
+          "art_px": [
+            510,
+            370
+          ],
+          "center_world": [
+            199.2656,
+            189.2917
+          ],
+          "radius_px": 46,
+          "radius_world": 19.295,
+          "points": 1000
+        },
+        {
+          "art_px": [
+            717,
+            358
+          ],
+          "center_world": [
+            275.2734,
+            183.5417
+          ],
+          "radius_px": 42,
+          "radius_world": 17.617,
+          "points": 650
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            102,
+            275
+          ],
+          "b_px": [
+            159,
+            343
+          ],
+          "a_world": [
+            49.4531,
+            143.7708
+          ],
+          "b_world": [
+            70.3828,
+            176.3542
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            159,
+            343
+          ],
+          "b_px": [
+            229,
+            419
+          ],
+          "a_world": [
+            70.3828,
+            176.3542
+          ],
+          "b_world": [
+            96.0859,
+            212.7708
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            915,
+            277
+          ],
+          "b_px": [
+            863,
+            345
+          ],
+          "a_world": [
+            347.9766,
+            144.7292
+          ],
+          "b_world": [
+            328.8828,
+            177.3125
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            863,
+            345
+          ],
+          "b_px": [
+            787,
+            417
+          ],
+          "a_world": [
+            328.8828,
+            177.3125
+          ],
+          "b_world": [
+            300.9766,
+            211.8125
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            151,
+            598
+          ],
+          "b_px": [
+            202,
+            614
+          ],
+          "a_world": [
+            67.4453,
+            298.5417
+          ],
+          "b_world": [
+            86.1719,
+            306.2083
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            202,
+            614
+          ],
+          "b_px": [
+            241,
+            784
+          ],
+          "a_world": [
+            86.1719,
+            306.2083
+          ],
+          "b_world": [
+            100.4922,
+            387.6667
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            859,
+            600
+          ],
+          "b_px": [
+            794,
+            629
+          ],
+          "a_world": [
+            327.4141,
+            299.5
+          ],
+          "b_world": [
+            303.5469,
+            313.3958
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            794,
+            629
+          ],
+          "b_px": [
+            762,
+            784
+          ],
+          "a_world": [
+            303.5469,
+            313.3958
+          ],
+          "b_world": [
+            291.7969,
+            387.6667
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            169,
+            1026
+          ],
+          "b_px": [
+            276,
+            1195
+          ],
+          "a_world": [
+            74.0547,
+            503.625
+          ],
+          "b_world": [
+            113.3438,
+            584.6042
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            855,
+            1029
+          ],
+          "b_px": [
+            750,
+            1195
+          ],
+          "a_world": [
+            325.9453,
+            505.0625
+          ],
+          "b_world": [
+            287.3906,
+            584.6042
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            391,
+            1152
+          ],
+          "b_px": [
+            438,
+            1280
+          ],
+          "a_world": [
+            155.5703,
+            564.0
+          ],
+          "b_world": [
+            172.8281,
+            625.3333
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            635,
+            1153
+          ],
+          "b_px": [
+            584,
+            1280
+          ],
+          "a_world": [
+            245.1641,
+            564.4792
+          ],
+          "b_world": [
+            226.4375,
+            625.3333
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            514,
+            748
+          ],
+          "center_world": [
+            200.7344,
+            370.4167
+          ],
+          "name": "CENTRAL ACCELERATOR"
+        },
+        {
+          "art_px": [
+            515,
+            1185
+          ],
+          "center_world": [
+            201.1016,
+            579.8125
+          ],
+          "name": "TURBO ARROWS"
+        }
+      ]
+    },
+    "quantumGrid": {
+      "universe": "neon",
+      "title": "Quantum Grid",
+      "feature": "Diagonal phase relays / offset pads",
+      "bumpers": [
+        {
+          "art_px": [
+            320,
+            342
+          ],
+          "center_world": [
+            129.5,
+            175.875
+          ],
+          "radius_px": 38,
+          "radius_world": 15.939,
+          "points": 650
+        },
+        {
+          "art_px": [
+            710,
+            368
+          ],
+          "center_world": [
+            272.7031,
+            188.3333
+          ],
+          "radius_px": 41,
+          "radius_world": 17.198,
+          "points": 750
+        },
+        {
+          "art_px": [
+            511,
+            774
+          ],
+          "center_world": [
+            199.6328,
+            382.875
+          ],
+          "radius_px": 57,
+          "radius_world": 23.909,
+          "points": 1050
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            79,
+            298
+          ],
+          "b_px": [
+            146,
+            353
+          ],
+          "a_world": [
+            41.0078,
+            154.7917
+          ],
+          "b_world": [
+            65.6094,
+            181.1458
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            146,
+            353
+          ],
+          "b_px": [
+            251,
+            420
+          ],
+          "a_world": [
+            65.6094,
+            181.1458
+          ],
+          "b_world": [
+            104.1641,
+            213.25
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            927,
+            302
+          ],
+          "b_px": [
+            868,
+            354
+          ],
+          "a_world": [
+            352.3828,
+            156.7083
+          ],
+          "b_world": [
+            330.7188,
+            181.625
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            868,
+            354
+          ],
+          "b_px": [
+            745,
+            435
+          ],
+          "a_world": [
+            330.7188,
+            181.625
+          ],
+          "b_world": [
+            285.5547,
+            220.4375
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            169,
+            579
+          ],
+          "b_px": [
+            263,
+            622
+          ],
+          "a_world": [
+            74.0547,
+            289.4375
+          ],
+          "b_world": [
+            108.5703,
+            310.0417
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            263,
+            622
+          ],
+          "b_px": [
+            328,
+            705
+          ],
+          "a_world": [
+            108.5703,
+            310.0417
+          ],
+          "b_world": [
+            132.4375,
+            349.8125
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            846,
+            597
+          ],
+          "b_px": [
+            771,
+            665
+          ],
+          "a_world": [
+            322.6406,
+            298.0625
+          ],
+          "b_world": [
+            295.1016,
+            330.6458
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            771,
+            665
+          ],
+          "b_px": [
+            718,
+            748
+          ],
+          "a_world": [
+            295.1016,
+            330.6458
+          ],
+          "b_world": [
+            275.6406,
+            370.4167
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            165,
+            1029
+          ],
+          "b_px": [
+            232,
+            1166
+          ],
+          "a_world": [
+            72.5859,
+            505.0625
+          ],
+          "b_world": [
+            97.1875,
+            570.7083
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            844,
+            1030
+          ],
+          "b_px": [
+            782,
+            1169
+          ],
+          "a_world": [
+            321.9062,
+            505.5417
+          ],
+          "b_world": [
+            299.1406,
+            572.1458
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            370,
+            940
+          ],
+          "b_px": [
+            464,
+            984
+          ],
+          "a_world": [
+            147.8594,
+            462.4167
+          ],
+          "b_world": [
+            182.375,
+            483.5
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            652,
+            952
+          ],
+          "b_px": [
+            554,
+            992
+          ],
+          "a_world": [
+            251.4062,
+            468.1667
+          ],
+          "b_world": [
+            215.4219,
+            487.3333
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            217,
+            675
+          ],
+          "center_world": [
+            91.6797,
+            335.4375
+          ],
+          "name": "LEFT PHASE"
+        },
+        {
+          "art_px": [
+            827,
+            673
+          ],
+          "center_world": [
+            315.6641,
+            334.4792
+          ],
+          "name": "RIGHT PHASE"
+        },
+        {
+          "art_px": [
+            510,
+            735
+          ],
+          "center_world": [
+            199.2656,
+            364.1875
+          ],
+          "name": "RELAY CORE"
+        }
+      ]
+    },
+    "reactorRush": {
+      "universe": "neon",
+      "title": "Reactor Rush",
+      "feature": "Heavy central reactor / perimeter surge targets",
+      "bumpers": [
+        {
+          "art_px": [
+            510,
+            756
+          ],
+          "center_world": [
+            199.2656,
+            374.25
+          ],
+          "radius_px": 102,
+          "radius_world": 42.785,
+          "points": 1500
+        },
+        {
+          "art_px": [
+            316,
+            360
+          ],
+          "center_world": [
+            128.0312,
+            184.5
+          ],
+          "radius_px": 43,
+          "radius_world": 18.037,
+          "points": 600
+        },
+        {
+          "art_px": [
+            717,
+            364
+          ],
+          "center_world": [
+            275.2734,
+            186.4167
+          ],
+          "radius_px": 43,
+          "radius_world": 18.037,
+          "points": 600
+        },
+        {
+          "art_px": [
+            515,
+            198
+          ],
+          "center_world": [
+            201.1016,
+            106.875
+          ],
+          "radius_px": 41,
+          "radius_world": 17.198,
+          "points": 700
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            107,
+            211
+          ],
+          "b_px": [
+            188,
+            273
+          ],
+          "a_world": [
+            51.2891,
+            113.1042
+          ],
+          "b_world": [
+            81.0312,
+            142.8125
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            188,
+            273
+          ],
+          "b_px": [
+            240,
+            378
+          ],
+          "a_world": [
+            81.0312,
+            142.8125
+          ],
+          "b_world": [
+            100.125,
+            193.125
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            920,
+            209
+          ],
+          "b_px": [
+            827,
+            310
+          ],
+          "a_world": [
+            349.8125,
+            112.1458
+          ],
+          "b_world": [
+            315.6641,
+            160.5417
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            827,
+            310
+          ],
+          "b_px": [
+            784,
+            386
+          ],
+          "a_world": [
+            315.6641,
+            160.5417
+          ],
+          "b_world": [
+            299.875,
+            196.9583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            105,
+            850
+          ],
+          "b_px": [
+            179,
+            798
+          ],
+          "a_world": [
+            50.5547,
+            419.2917
+          ],
+          "b_world": [
+            77.7266,
+            394.375
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            179,
+            798
+          ],
+          "b_px": [
+            257,
+            871
+          ],
+          "a_world": [
+            77.7266,
+            394.375
+          ],
+          "b_world": [
+            106.3672,
+            429.3542
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            918,
+            850
+          ],
+          "b_px": [
+            837,
+            801
+          ],
+          "a_world": [
+            349.0781,
+            419.2917
+          ],
+          "b_world": [
+            319.3359,
+            395.8125
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            837,
+            801
+          ],
+          "b_px": [
+            770,
+            872
+          ],
+          "a_world": [
+            319.3359,
+            395.8125
+          ],
+          "b_world": [
+            294.7344,
+            429.8333
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            190,
+            1007
+          ],
+          "b_px": [
+            272,
+            1182
+          ],
+          "a_world": [
+            81.7656,
+            494.5208
+          ],
+          "b_world": [
+            111.875,
+            578.375
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            833,
+            1011
+          ],
+          "b_px": [
+            749,
+            1186
+          ],
+          "a_world": [
+            317.8672,
+            496.4375
+          ],
+          "b_world": [
+            287.0234,
+            580.2917
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            510,
+            762
+          ],
+          "center_world": [
+            199.2656,
+            377.125
+          ],
+          "name": "REACTOR CORE"
+        },
+        {
+          "art_px": [
+            514,
+            1170
+          ],
+          "center_world": [
+            200.7344,
+            572.625
+          ],
+          "name": "OVERDRIVE CHUTE"
+        }
+      ]
+    },
+    "grandMechanism": {
+      "universe": "clockwork",
+      "title": "Grand Mechanism",
+      "feature": "Three brass domes / monumental turning gear",
+      "bumpers": [
+        {
+          "art_px": [
+            356,
+            202
+          ],
+          "center_world": [
+            142.7188,
+            108.7917
+          ],
+          "radius_px": 51,
+          "radius_world": 21.392,
+          "points": 650
+        },
+        {
+          "art_px": [
+            510,
+            131
+          ],
+          "center_world": [
+            199.2656,
+            74.7708
+          ],
+          "radius_px": 51,
+          "radius_world": 21.392,
+          "points": 850
+        },
+        {
+          "art_px": [
+            665,
+            203
+          ],
+          "center_world": [
+            256.1797,
+            109.2708
+          ],
+          "radius_px": 52,
+          "radius_world": 21.812,
+          "points": 650
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            61,
+            294
+          ],
+          "b_px": [
+            110,
+            216
+          ],
+          "a_world": [
+            34.3984,
+            152.875
+          ],
+          "b_world": [
+            52.3906,
+            115.5
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            110,
+            216
+          ],
+          "b_px": [
+            194,
+            179
+          ],
+          "a_world": [
+            52.3906,
+            115.5
+          ],
+          "b_world": [
+            83.2344,
+            97.7708
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            194,
+            179
+          ],
+          "b_px": [
+            269,
+            235
+          ],
+          "a_world": [
+            83.2344,
+            97.7708
+          ],
+          "b_world": [
+            110.7734,
+            124.6042
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            937,
+            286
+          ],
+          "b_px": [
+            886,
+            213
+          ],
+          "a_world": [
+            356.0547,
+            149.0417
+          ],
+          "b_world": [
+            337.3281,
+            114.0625
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            886,
+            213
+          ],
+          "b_px": [
+            807,
+            185
+          ],
+          "a_world": [
+            337.3281,
+            114.0625
+          ],
+          "b_world": [
+            308.3203,
+            100.6458
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            807,
+            185
+          ],
+          "b_px": [
+            758,
+            239
+          ],
+          "a_world": [
+            308.3203,
+            100.6458
+          ],
+          "b_world": [
+            290.3281,
+            126.5208
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            164,
+            760
+          ],
+          "b_px": [
+            239,
+            825
+          ],
+          "a_world": [
+            72.2188,
+            376.1667
+          ],
+          "b_world": [
+            99.7578,
+            407.3125
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            239,
+            825
+          ],
+          "b_px": [
+            301,
+            857
+          ],
+          "a_world": [
+            99.7578,
+            407.3125
+          ],
+          "b_world": [
+            122.5234,
+            422.6458
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            861,
+            757
+          ],
+          "b_px": [
+            797,
+            829
+          ],
+          "a_world": [
+            328.1484,
+            374.7292
+          ],
+          "b_world": [
+            304.6484,
+            409.2292
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            797,
+            829
+          ],
+          "b_px": [
+            745,
+            859
+          ],
+          "a_world": [
+            304.6484,
+            409.2292
+          ],
+          "b_world": [
+            285.5547,
+            423.6042
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            143,
+            956
+          ],
+          "b_px": [
+            187,
+            1062
+          ],
+          "a_world": [
+            64.5078,
+            470.0833
+          ],
+          "b_world": [
+            80.6641,
+            520.875
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            187,
+            1062
+          ],
+          "b_px": [
+            292,
+            1150
+          ],
+          "a_world": [
+            80.6641,
+            520.875
+          ],
+          "b_world": [
+            119.2188,
+            563.0417
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            853,
+            953
+          ],
+          "b_px": [
+            804,
+            1066
+          ],
+          "a_world": [
+            325.2109,
+            468.6458
+          ],
+          "b_world": [
+            307.2188,
+            522.7917
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            804,
+            1066
+          ],
+          "b_px": [
+            707,
+            1150
+          ],
+          "a_world": [
+            307.2188,
+            522.7917
+          ],
+          "b_world": [
+            271.6016,
+            563.0417
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            511,
+            429
+          ],
+          "center_world": [
+            199.6328,
+            217.5625
+          ],
+          "name": "MASTER CLOCK"
+        },
+        {
+          "art_px": [
+            515,
+            990
+          ],
+          "center_world": [
+            201.1016,
+            486.375
+          ],
+          "name": "CROWN GEAR"
+        }
+      ]
+    },
+    "chronoCitadel": {
+      "universe": "clockwork",
+      "title": "Chrono Citadel",
+      "feature": "Timed vault gate / two trapped balls / clock face",
+      "bumpers": [
+        {
+          "art_px": [
+            357,
+            202
+          ],
+          "center_world": [
+            143.0859,
+            108.7917
+          ],
+          "radius_px": 50,
+          "radius_world": 20.973,
+          "points": 650
+        },
+        {
+          "art_px": [
+            665,
+            206
+          ],
+          "center_world": [
+            256.1797,
+            110.7083
+          ],
+          "radius_px": 50,
+          "radius_world": 20.973,
+          "points": 650
+        },
+        {
+          "art_px": [
+            515,
+            759
+          ],
+          "center_world": [
+            201.1016,
+            375.6875
+          ],
+          "radius_px": 39,
+          "radius_world": 16.359,
+          "points": 750
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            96,
+            168
+          ],
+          "b_px": [
+            175,
+            122
+          ],
+          "a_world": [
+            47.25,
+            92.5
+          ],
+          "b_world": [
+            76.2578,
+            70.4583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            175,
+            122
+          ],
+          "b_px": [
+            285,
+            134
+          ],
+          "a_world": [
+            76.2578,
+            70.4583
+          ],
+          "b_world": [
+            116.6484,
+            76.2083
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            920,
+            184
+          ],
+          "b_px": [
+            836,
+            122
+          ],
+          "a_world": [
+            349.8125,
+            100.1667
+          ],
+          "b_world": [
+            318.9688,
+            70.4583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            836,
+            122
+          ],
+          "b_px": [
+            751,
+            130
+          ],
+          "a_world": [
+            318.9688,
+            70.4583
+          ],
+          "b_world": [
+            287.7578,
+            74.2917
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            153,
+            575
+          ],
+          "b_px": [
+            243,
+            616
+          ],
+          "a_world": [
+            68.1797,
+            287.5208
+          ],
+          "b_world": [
+            101.2266,
+            307.1667
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            243,
+            616
+          ],
+          "b_px": [
+            321,
+            685
+          ],
+          "a_world": [
+            101.2266,
+            307.1667
+          ],
+          "b_world": [
+            129.8672,
+            340.2292
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            862,
+            572
+          ],
+          "b_px": [
+            777,
+            621
+          ],
+          "a_world": [
+            328.5156,
+            286.0833
+          ],
+          "b_world": [
+            297.3047,
+            309.5625
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            777,
+            621
+          ],
+          "b_px": [
+            701,
+            694
+          ],
+          "a_world": [
+            297.3047,
+            309.5625
+          ],
+          "b_world": [
+            269.3984,
+            344.5417
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            114,
+            1006
+          ],
+          "b_px": [
+            209,
+            1049
+          ],
+          "a_world": [
+            53.8594,
+            494.0417
+          ],
+          "b_world": [
+            88.7422,
+            514.6458
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            209,
+            1049
+          ],
+          "b_px": [
+            303,
+            1165
+          ],
+          "a_world": [
+            88.7422,
+            514.6458
+          ],
+          "b_world": [
+            123.2578,
+            570.2292
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            899,
+            1005
+          ],
+          "b_px": [
+            814,
+            1058
+          ],
+          "a_world": [
+            342.1016,
+            493.5625
+          ],
+          "b_world": [
+            310.8906,
+            518.9583
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            814,
+            1058
+          ],
+          "b_px": [
+            717,
+            1165
+          ],
+          "a_world": [
+            310.8906,
+            518.9583
+          ],
+          "b_world": [
+            275.2734,
+            570.2292
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            512,
+            435
+          ],
+          "center_world": [
+            200.0,
+            220.4375
+          ],
+          "name": "TIME DIAL"
+        },
+        {
+          "art_px": [
+            508,
+            1000
+          ],
+          "center_world": [
+            198.5312,
+            491.1667
+          ],
+          "name": "MULTIBALL VAULT"
+        },
+        {
+          "art_px": [
+            510,
+            926
+          ],
+          "center_world": [
+            199.2656,
+            455.7083
+          ],
+          "name": "RELEASE GATE"
+        }
+      ]
+    },
+    "brassLabyrinth": {
+      "universe": "clockwork",
+      "title": "Brass Labyrinth",
+      "feature": "Two independently gated brass tunnels / labyrinth keys",
+      "bumpers": [
+        {
+          "art_px": [
+            350,
+            764
+          ],
+          "center_world": [
+            140.5156,
+            378.0833
+          ],
+          "radius_px": 32,
+          "radius_world": 13.423,
+          "points": 450
+        },
+        {
+          "art_px": [
+            426,
+            762
+          ],
+          "center_world": [
+            168.4219,
+            377.125
+          ],
+          "radius_px": 32,
+          "radius_world": 13.423,
+          "points": 450
+        },
+        {
+          "art_px": [
+            593,
+            763
+          ],
+          "center_world": [
+            229.7422,
+            377.6042
+          ],
+          "radius_px": 32,
+          "radius_world": 13.423,
+          "points": 450
+        },
+        {
+          "art_px": [
+            679,
+            764
+          ],
+          "center_world": [
+            261.3203,
+            378.0833
+          ],
+          "radius_px": 32,
+          "radius_world": 13.423,
+          "points": 450
+        }
+      ],
+      "rails": [
+        {
+          "a_px": [
+            63,
+            335
+          ],
+          "b_px": [
+            130,
+            282
+          ],
+          "a_world": [
+            35.1328,
+            172.5208
+          ],
+          "b_world": [
+            59.7344,
+            147.125
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            130,
+            282
+          ],
+          "b_px": [
+            199,
+            328
+          ],
+          "a_world": [
+            59.7344,
+            147.125
+          ],
+          "b_world": [
+            85.0703,
+            169.1667
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            951,
+            327
+          ],
+          "b_px": [
+            871,
+            288
+          ],
+          "a_world": [
+            361.1953,
+            168.6875
+          ],
+          "b_world": [
+            331.8203,
+            150.0
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            871,
+            288
+          ],
+          "b_px": [
+            795,
+            340
+          ],
+          "a_world": [
+            331.8203,
+            150.0
+          ],
+          "b_world": [
+            303.9141,
+            174.9167
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            134,
+            545
+          ],
+          "b_px": [
+            194,
+            620
+          ],
+          "a_world": [
+            61.2031,
+            273.1458
+          ],
+          "b_world": [
+            83.2344,
+            309.0833
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            194,
+            620
+          ],
+          "b_px": [
+            254,
+            671
+          ],
+          "a_world": [
+            83.2344,
+            309.0833
+          ],
+          "b_world": [
+            105.2656,
+            333.5208
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            895,
+            535
+          ],
+          "b_px": [
+            828,
+            623
+          ],
+          "a_world": [
+            340.6328,
+            268.3542
+          ],
+          "b_world": [
+            316.0312,
+            310.5208
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            828,
+            623
+          ],
+          "b_px": [
+            767,
+            682
+          ],
+          "a_world": [
+            316.0312,
+            310.5208
+          ],
+          "b_world": [
+            293.6328,
+            338.7917
+          ],
+          "width_px": 6,
+          "width_world": 2.203,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            149,
+            899
+          ],
+          "b_px": [
+            222,
+            973
+          ],
+          "a_world": [
+            66.7109,
+            442.7708
+          ],
+          "b_world": [
+            93.5156,
+            478.2292
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            222,
+            973
+          ],
+          "b_px": [
+            282,
+            1112
+          ],
+          "a_world": [
+            93.5156,
+            478.2292
+          ],
+          "b_world": [
+            115.5469,
+            544.8333
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        },
+        {
+          "a_px": [
+            859,
+            899
+          ],
+          "b_px": [
+            791,
+            979
+          ],
+          "a_world": [
+            327.4141,
+            442.7708
+          ],
+          "b_world": [
+            302.4453,
+            481.1042
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": false
+        },
+        {
+          "a_px": [
+            791,
+            979
+          ],
+          "b_px": [
+            728,
+            1114
+          ],
+          "a_world": [
+            302.4453,
+            481.1042
+          ],
+          "b_world": [
+            279.3125,
+            545.7917
+          ],
+          "width_px": 5,
+          "width_world": 1.836,
+          "kicker": true
+        }
+      ],
+      "art_landmarks": [
+        {
+          "art_px": [
+            249,
+            908
+          ],
+          "center_world": [
+            103.4297,
+            447.0833
+          ],
+          "name": "LEFT SHIFT GATE"
+        },
+        {
+          "art_px": [
+            747,
+            908
+          ],
+          "center_world": [
+            286.2891,
+            447.0833
+          ],
+          "name": "RIGHT SHIFT GATE"
+        },
+        {
+          "art_px": [
+            512,
+            962
+          ],
+          "center_world": [
+            200.0,
+            472.9583
+          ],
+          "name": "GEAR LABYRINTH"
+        }
+      ]
+    }
+  }
+}

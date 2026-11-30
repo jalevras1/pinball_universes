@@ -9,6 +9,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import '../audio/pinball_audio.dart';
 import 'developer_scenarios.dart';
 import 'citadel_ball_lock.dart';
+import 'approved_board_geometry.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
@@ -107,6 +108,11 @@ class PinballGame extends FlameGame {
       );
 
   final PinballTableInfo table;
+  // Every machine has independently traced physics from the original approved
+  // cover. Never substitute the same obstacle layout across variants.
+  late final ApprovedBoardGeometry _approvedGeometry =
+      ApprovedArtworkCatalog.forTable(table.id);
+  bool get _approvedArtworkEnabled => true;
   bool get _arcadeLayout => table.id == PinballTableId.astralOrrery;
   final ValueChanged<int> onGameFinished;
   final PinballAudio? audio;
@@ -423,8 +429,8 @@ class PinballGame extends FlameGame {
       );
     }
     _backplateSprite = await _loadSprite(
-      'assets/backplates/${table.universe.name}.png',
-      512,
+      _approvedGeometry.coverAsset,
+      1024,
     );
     final hazardAsset = switch (table.universe) {
       PinballUniverseId.celestial when table.variant == 0 =>
@@ -509,7 +515,10 @@ class PinballGame extends FlameGame {
   }
 
   void _configureTable() {
-    // Outer wall, sloping inlanes, shooter divider, and drain guides.
+    _rails.clear();
+    _bumpers.clear();
+    // Shared cabinet perimeter/shooter geometry is mechanical, not the table
+    // obstacle layout. Everything inside it comes from this board's own map.
     _rails.addAll(const <_Segment>[
       _Segment(Offset(31, 690), Offset(31, 116)),
       _Segment(Offset(31, 116), Offset(63, 57)),
@@ -519,155 +528,13 @@ class PinballGame extends FlameGame {
       _Segment(Offset(336, 205), Offset(336, 695)),
       _Segment(Offset(369, 105), Offset(315, 145)),
     ]);
-    if (_arcadeLayout) {
-      _rails.addAll(const <_Segment>[
-        _Segment(Offset(74, 480), Offset(74, 579), width: 3),
-        _Segment(Offset(74, 579), Offset(114, 654), width: 3),
-        _Segment(Offset(294, 480), Offset(294, 579), width: 3),
-        _Segment(Offset(294, 579), Offset(286, 654), width: 3),
-        _Segment(Offset(108, 518), Offset(158, 574), width: 4, kicker: true),
-        _Segment(Offset(158, 574), Offset(128, 604), width: 4),
-        _Segment(Offset(128, 604), Offset(108, 518), width: 4),
-        _Segment(Offset(258, 518), Offset(223, 574), width: 4, kicker: true),
-        _Segment(Offset(223, 574), Offset(252, 604), width: 4),
-        _Segment(Offset(252, 604), Offset(258, 518), width: 4),
-        _Segment(Offset(171, 78), Offset(171, 111), width: 3),
-        _Segment(Offset(229, 78), Offset(229, 111), width: 3),
-      ]);
-    } else {
-      _rails.addAll(const <_Segment>[
-      _Segment(Offset(35, 559), Offset(105, 631)),
-      _Segment(Offset(365, 559), Offset(295, 631)),
-      _Segment(Offset(31, 689), Offset(88, 716)),
-      _Segment(Offset(369, 689), Offset(312, 716)),
-      _Segment(Offset(76, 612), Offset(105, 652)),
-      _Segment(Offset(324, 612), Offset(295, 652)),
-    ]);
+    for (final target in _approvedGeometry.bumpers) {
+      _bumpers.add(_Bumper(target.center, target.radius, target.value));
     }
-
-    switch (table.universe) {
-      case PinballUniverseId.celestial:
-        switch (table.variant) {
-          case 0: // Orrery: central constellation-triangle layout.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(112, 287), 22, 500),
-              _Bumper(Offset(211, 250), 24, 700),
-              _Bumper(Offset(289, 319), 21, 500),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(62, 181), Offset(147, 116)),
-              _Segment(Offset(255, 117), Offset(320, 197)),
-              _Segment(Offset(87, 439), Offset(160, 481)),
-              _Segment(Offset(310, 439), Offset(242, 481)),
-            ]);
-          case 1: // Moonfall: asymmetrical lunar well field.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(99, 214), 20, 500),
-              _Bumper(Offset(296, 270), 22, 800),
-              _Bumper(Offset(191, 422), 27, 1000),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(77, 181), Offset(124, 148)),
-              _Segment(Offset(284, 154), Offset(325, 206)),
-              _Segment(Offset(75, 358), Offset(123, 393)),
-              _Segment(Offset(258, 479), Offset(309, 435)),
-            ]);
-          default: // Nebula: dense storm gates and four-way bumpers.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(110, 210), 20, 450),
-              _Bumper(Offset(281, 205), 20, 450),
-              _Bumper(Offset(172, 329), 19, 650),
-              _Bumper(Offset(276, 422), 19, 650),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(76, 137), Offset(165, 172)),
-              _Segment(Offset(231, 176), Offset(313, 134)),
-              _Segment(Offset(62, 454), Offset(128, 497)),
-              _Segment(Offset(248, 503), Offset(324, 463)),
-            ]);
-        }
-      case PinballUniverseId.neon:
-        switch (table.variant) {
-          case 0: // Velocity: center acceleration rail.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(112, 218), 20, 600),
-              _Bumper(Offset(285, 219), 20, 600),
-              _Bumper(Offset(199, 339), 24, 850),
-              _Bumper(Offset(106, 433), 16, 300),
-              _Bumper(Offset(293, 433), 16, 300),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(77, 125), Offset(148, 186)),
-              _Segment(Offset(322, 125), Offset(249, 186)),
-              _Segment(Offset(87, 476), Offset(167, 517)),
-              _Segment(Offset(312, 476), Offset(234, 517)),
-            ]);
-          case 1: // Quantum: diagonally offset phase-relay obstacles.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(89, 245), 21, 600),
-              _Bumper(Offset(287, 310), 23, 750),
-              _Bumper(Offset(196, 472), 19, 500),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(87, 135), Offset(149, 194)),
-              _Segment(Offset(257, 181), Offset(317, 119)),
-              _Segment(Offset(66, 395), Offset(129, 435)),
-              _Segment(Offset(273, 496), Offset(320, 453)),
-            ]);
-          default: // Reactor: perimeter targets around a core.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(199, 275), 30, 1200),
-              _Bumper(Offset(100, 371), 20, 500),
-              _Bumper(Offset(301, 371), 20, 500),
-              _Bumper(Offset(198, 494), 18, 650),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(85, 159), Offset(145, 140)),
-              _Segment(Offset(254, 140), Offset(314, 159)),
-              _Segment(Offset(80, 443), Offset(125, 465)),
-              _Segment(Offset(275, 465), Offset(318, 443)),
-            ]);
-        }
-      case PinballUniverseId.clockwork:
-        switch (table.variant) {
-          case 0: // Mechanism: classic trilateral gears.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(197, 216), 28, 900),
-              _Bumper(Offset(105, 332), 20, 500),
-              _Bumper(Offset(293, 332), 20, 500),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(76, 164), Offset(152, 127)),
-              _Segment(Offset(246, 127), Offset(319, 164)),
-              _Segment(Offset(81, 462), Offset(150, 504)),
-              _Segment(Offset(313, 462), Offset(248, 504)),
-            ]);
-          case 1: // Citadel: split upper lane, lower timed gate.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(115, 208), 22, 500),
-              _Bumper(Offset(286, 208), 22, 500),
-              _Bumper(Offset(198, 365), 23, 850),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(77, 150), Offset(160, 198)),
-              _Segment(Offset(240, 198), Offset(318, 150)),
-              _Segment(Offset(83, 484), Offset(145, 528)),
-              _Segment(Offset(251, 527), Offset(319, 483)),
-            ]);
-          default: // Labyrinth: offset passage walls and four targets.
-            _bumpers.addAll(const <_Bumper>[
-              _Bumper(Offset(112, 242), 19, 400),
-              _Bumper(Offset(288, 241), 19, 400),
-              _Bumper(Offset(110, 433), 19, 500),
-              _Bumper(Offset(288, 430), 19, 500),
-            ]);
-            _rails.addAll(const <_Segment>[
-              _Segment(Offset(65, 320), Offset(162, 347)),
-              _Segment(Offset(242, 349), Offset(329, 320)),
-              _Segment(Offset(62, 514), Offset(140, 536)),
-              _Segment(Offset(268, 532), Offset(331, 509)),
-            ]);
-        }
+    for (final guide in _approvedGeometry.guides) {
+      _rails.add(_Segment(
+        guide.a, guide.b, width: guide.width, kicker: guide.kicker,
+      ));
     }
   }
 
@@ -1124,7 +991,11 @@ class PinballGame extends FlameGame {
     switch (table.universe) {
       case PinballUniverseId.celestial:
         if (table.variant == 0) {
-          _portal(ball, const Offset(111, 404), const Offset(289, 156));
+          // Purple lower return target -> upper-right starfield vortex
+          // traced directly from the approved celestial cover art.
+          _portal(ball,
+            ApprovedArtworkCatalog.sourcePixelToWorld(161, 818),
+            ApprovedArtworkCatalog.sourcePixelToWorld(868, 331));
         } else if (table.variant == 1) {
           _gravityWell(ball, const Offset(114, 359), radius: 115, pull: 255);
           _gravityWell(ball, const Offset(285, 187), radius: 80, pull: 160);
@@ -1483,51 +1354,22 @@ class PinballGame extends FlameGame {
     );
     final backplate = _backplateSprite;
     if (backplate != null) {
-      // Original high-detail 2D scene, deliberately *without* physical parts.
-      // Real colliders and animated targets are rendered above this layer.
-      const dest = Rect.fromLTWH(12, 12, 376, 736);
-      final sourceAspect = backplate.width / backplate.height;
-      final destAspect = dest.width / dest.height;
-      final Rect source;
-      if (sourceAspect > destAspect) {
-        final visibleWidth = backplate.height * destAspect;
-        source = Rect.fromLTWH(
-          (backplate.width - visibleWidth) / 2,
-          0,
-          visibleWidth,
-          backplate.height.toDouble(),
-        );
-      } else {
-        final visibleHeight = backplate.width / destAspect;
-        source = Rect.fromLTWH(
-          0,
-          (backplate.height - visibleHeight) / 2,
-          backplate.width.toDouble(),
-          visibleHeight,
-        );
-      }
+      // Keep every machine feature visible: the old cover-vs-backplate bug
+      // left real ramps, lanes and gates visible only on the selection cards.
+      // Map ALL source pixels into this rectangle and use the SAME transform
+      // for its independently authored physical bumper/rail coordinates.
+      const dest = ApprovedArtworkCatalog.imageDrawRect;
       c.save();
       c.clipRRect(board);
       c.drawImageRect(
         backplate,
-        source,
+        Rect.fromLTWH(0, 0, backplate.width.toDouble(),
+            backplate.height.toDouble()),
         dest,
-        Paint()..filterQuality = FilterQuality.medium,
+        Paint()..filterQuality = FilterQuality.high,
       );
-      // Recesses the surface beneath bright collision rails, ball and lamps.
-      c.drawRect(
-        dest,
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: <Color>[
-              Color(0x7000030A),
-              Color(0x26000108),
-              Color(0x66000209),
-            ],
-          ).createShader(dest),
-      );
+      // Thin dark glass, never obscure the approved premium mechanical art.
+      c.drawRect(dest, Paint()..color = const Color(0x08000308));
       c.restore();
     }
     c.drawRRect(
@@ -1545,9 +1387,12 @@ class PinballGame extends FlameGame {
         ..color = Colors.white.withValues(alpha: 0.55),
     );
 
-    _drawMachineDeck(c);
-    _drawAlignedSlingshots(c);
-    _drawTableDecor(c);
+    if (!_approvedArtworkEnabled) {
+      _drawMachineDeck(c);
+      _drawAlignedSlingshots(c);
+      _drawTableDecor(c);
+    }
+
 
     for (final rail in _rails) {
       _drawMachineRail(c,rail);
@@ -1572,22 +1417,27 @@ class PinballGame extends FlameGame {
       final sinceHit = _time - (_bumperLastGlow[i] ?? -100);
       // A real solver contact triggers the bright impact state; the
       // three existing bumper colliders remain the source of truth.
-      final sprite = (_arcadeLayout && sinceHit < 0.15
-              ? _astralBumperHitSprite : null) ??
-          _astralBumperSprite ?? _bumperSprite;
-      _drawBumperHousing(c,bumper);
-      if (sprite != null) {
-        // The 014 master has transparent padding, so its metal rim fills the
-        // same radius as the real circle collider. Do not move the collider.
-        _drawCenteredSprite(
-          c,
-          sprite,
-          bumper.center,
-          bumper.radius * (_astralBumperSprite != null ? 1.10 : 0.86),
+      // The cover ALREADY shows real crystal, neon or brass targets.
+      // Never paint generic chrome discs over their approved artwork.
+      if (!_approvedArtworkEnabled) {
+        final sprite = (_arcadeLayout && sinceHit < 0.15
+                ? _astralBumperHitSprite : null) ??
+            _astralBumperSprite ?? _bumperSprite;
+        _drawBumperHousing(c, bumper);
+        if (sprite != null) {
+          _drawCenteredSprite(c, sprite, bumper.center, bumper.radius);
+        } else {
+          _glowCircle(c, bumper.center, bumper.radius, table.secondary);
+        }
+      } else if (sinceHit >= 0.3) {
+        // A faint edge marks the collider without obscuring the original art.
+        c.drawCircle(
+          bumper.center, bumper.radius,
+          Paint()
+            ..color = table.accent.withValues(alpha: 0.13)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0,
         );
-      } else {
-        _glowCircle(c, bumper.center, bumper.radius, table.secondary);
-        _glowCircle(c, bumper.center, bumper.radius * 0.48, table.accent);
       }
       if (sinceHit < 0.30) {
         final strength = (1 - sinceHit / 0.30).clamp(0.0, 1.0).toDouble();
@@ -2025,6 +1875,14 @@ class PinballGame extends FlameGame {
     PinballUniverseId.clockwork => const Color(0xFFC78E49),
   };
   void _drawMachineRail(Canvas c,_Segment rail) {
+    if (_approvedArtworkEnabled) {
+      // The realistic metal tracks are already painted in the approved cover.
+      // Only a subtle highlight marks their interactive collision edges.
+      c.drawLine(rail.a, rail.b,
+          Paint()..strokeCap=StrokeCap.round..strokeWidth=1.1
+            ..color=table.accent.withValues(alpha:0.24));
+      return;
+    }
     final a=rail.a,b=rail.b,w=rail.width*2;
     c.drawLine(a+const Offset(2,3),b+const Offset(2,3),Paint()..strokeCap=StrokeCap.round..strokeWidth=w+4..color=const Color(0xA9000000));
     c.drawLine(a,b,Paint()..strokeCap=StrokeCap.round..strokeWidth=w..color=rail.kicker?const Color(0xFF34333D):_hardwareMetal);

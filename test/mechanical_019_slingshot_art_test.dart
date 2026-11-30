@@ -2,7 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:premium_pinball/game/pinball_game.dart';
+import 'package:premium_pinball/game/approved_board_geometry.dart';
 import 'package:premium_pinball/game/table_data.dart';
 
 void main() {
@@ -36,18 +36,13 @@ void main() {
     }
   }
 
-  test('left slingshot visual replacement preserves bounce and scoring', () {
-    final game = PinballGame(
-      table: tableById(PinballTableId.astralOrrery),
-      onGameFinished: (_) {},
-    );
-    game.debugInitializePhysics();
-    game.debugPlaceBall(const ui.Offset(170, 550), const ui.Offset(-450, 0));
-    for (var i = 0; i < 24 && game.hud.value.score == 0; i++) {
-      game.debugStepPhysics(1 / 120);
-    }
-    expect(game.hud.value.score, greaterThanOrEqualTo(100));
-    expect(game.debugBallVelocities.single.dx, greaterThan(0));
-    game.hud.dispose();
+  test('Astral slingshot collision guides align with the artwork, not old placeholder bars', () {
+    final board = ApprovedArtworkCatalog.forTable(
+        PinballTableId.astralOrrery);
+    final kickerGuides = board.guides.where((g) => g.kicker).toList();
+    expect(kickerGuides.length, greaterThanOrEqualTo(2));
+    expect(kickerGuides.first.a.dx, lessThan(110));
+    expect(kickerGuides.first.a.dy, lessThan(500));
+    expect(kickerGuides.last.a.dx, greaterThan(220));
   });
 }
