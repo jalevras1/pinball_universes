@@ -768,7 +768,11 @@ class PinballGame extends FlameGame {
 
   void _simulate(double dt) {
     _time += dt;
-    if (_objectives.tick(_time)) _notifyHud();
+    final bankClear = !_balls.any((ball) => ball.onFreeDeck &&
+        _objectives.targets.any((target) =>
+            (ball.position - target.center).distance <=
+                target.radius + _ballRadius + 2));
+    if (_objectives.tick(_time, canRestore: bankClear)) _notifyHud();
     if (_awardText.isNotEmpty && _time >= _awardTextUntil) {
       _awardText = '';
       _notifyHud();
