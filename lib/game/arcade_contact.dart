@@ -21,6 +21,36 @@ ArcadeContact? resolvePopBumper({
   required Offset center,
   required double radius,
   required bool armed,
+}) => _resolveCircularContact(
+  previous: previous, current: current, velocity: velocity,
+  center: center, radius: radius, armed: armed,
+  restitution: 0.88, activationSpeed: 25, poweredImpulse: 270,
+);
+
+/// Breakable targets are passive obstacles, not powered pop bumpers.
+/// A weak brush or separating overlap never damages the target.
+ArcadeContact? resolveDropTarget({
+  required Offset previous,
+  required Offset current,
+  required Offset velocity,
+  required Offset center,
+  required double radius,
+}) => _resolveCircularContact(
+  previous: previous, current: current, velocity: velocity,
+  center: center, radius: radius, armed: true,
+  restitution: 0.68, activationSpeed: 70, poweredImpulse: 0,
+);
+
+ArcadeContact? _resolveCircularContact({
+  required Offset previous,
+  required Offset current,
+  required Offset velocity,
+  required Offset center,
+  required double radius,
+  required bool armed,
+  required double restitution,
+  required double activationSpeed,
+  required double poweredImpulse,
 }) {
   if (radius <= 0) return null;
   final hit = sweepRail(
@@ -41,9 +71,9 @@ ArcadeContact? resolvePopBumper({
   final incoming = _dot(velocity, normal);
   final contact = center + normal * (radius + 0.02);
   var result = velocity;
-  if (incoming < 0) result -= normal * (1.88 * incoming);
-  final activated = armed && incoming < -25;
-  if (activated) result += normal * 270;
+  if (incoming < 0) result -= normal * ((1 + restitution) * incoming);
+  final activated = armed && incoming < -activationSpeed;
+  if (activated) result += normal * poweredImpulse;
   final speed = result.distance;
   if (speed > 1600) result *= 1600 / speed;
   return ArcadeContact(contact, result, activated);
