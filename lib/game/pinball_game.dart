@@ -16,6 +16,7 @@ import 'upper_return_lane.dart';
 import 'machine_passages.dart';
 import 'arcade_objectives.dart';
 import 'arcade_contact.dart';
+import 'multiball_contact.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
@@ -80,6 +81,10 @@ class _Ball {
   double passageCooldown = 0;
   final List<Offset> trail = <Offset>[];
   final Map<int, double> lastBumperHit = <int, double>{};
+
+  bool get onFreeDeck => !inShooter && !inShooterLane &&
+      moonbridgeDistance < 0 && artworkRampIndex < 0 &&
+      upperReturnDistance < 0 && switchyardLane < 0 && passageIndex < 0;
 }
 
 class _Segment {
@@ -782,6 +787,7 @@ class PinballGame extends FlameGame {
     _leftLift = _approach(_leftLift, leftPressed ? 1 : 0, dt * 16);
     _rightLift = _approach(_rightLift, rightPressed ? 1 : 0, dt * 16);
 
+    final freeDeckStarts = <_Ball, Offset>{};
     for (final ball in List<_Ball>.of(_balls)) {
       if (ball.inShooter) continue;
       // Independent machine height layer. A covered ball moves continuously
@@ -1015,7 +1021,8 @@ class PinballGame extends FlameGame {
       );
       final speed = ball.velocity.distance;
       if (speed > 1600) ball.velocity = ball.velocity * (1600 / speed);
-      var previousPosition = ball.position;
+      final flightStart = ball.position;
+      var previousPosition = flightStart;
       ball.position += ball.velocity * flightDt;
       // Side-ramp mouths must be checked before decorative rail contacts,
       // otherwise a player can never launch the ball onto the painted road.
@@ -1095,6 +1102,7 @@ class PinballGame extends FlameGame {
       if (ball.position != beforeTargets) previousPosition = ball.position;
       for (var ri = 0; ri < _rails.length; ri++) {
         final rail = _rails[ri];
+        final incomingVelocity = ball.velocity;
         if (_collideSegment(
           ball,
           rail.a,
@@ -1109,7 +1117,11 @@ class PinballGame extends FlameGame {
             final delta = ball.position - (rail.a + axis*u);
             if (delta.distance > 0.001) {
               final normal = delta/delta.distance;
-              if (_dot(ball.velocity,normal) > 60) {
+              final sideReady = rail.a.dx < _boardWidth / 2
+                  ? _time >= _slingLeftFlashUntil
+                  : _time >= _slingRightFlashUntil;
+              if (sideReady && _dot(incomingVelocity, normal) < -70 &&
+                  _dot(ball.velocity, normal) > 0) {
                 ball.lastBumperHit[-1000-ri] = _time;
                 if (rail.a.dx < _boardWidth / 2) {
                   _slingLeftFlashUntil = _time + 0.16;
@@ -1117,6 +1129,10 @@ class PinballGame extends FlameGame {
                   _slingRightFlashUntil = _time + 0.16;
                 }
                 ball.velocity += normal*220;
+                final kickedSpeed = ball.velocity.distance;
+                if (kickedSpeed > 1600) {
+                  ball.velocity *= 1600 / kickedSpeed;
+                }
                 _pulse(ball.position, table.secondary, size: 1.2);
                 audio?.play(PinballSound.rail);
                 _registerHit(100);
@@ -1170,7 +1186,14 @@ class PinballGame extends FlameGame {
       }
       if (_captureCitadelBall(ball)) continue;
       if (_resolveBrassSwitchyard(ball, previousPosition)) continue;
+      final beforeSpecial = ball.position;
+      final velocityBeforeSpecial = ball.velocity;
       _specialBehavior(ball);
+      if (ball.onFreeDeck) {
+        freeDeckStarts[ball] = previousPosition == flightStart &&
+                ball.position == beforeSpecial && ball.velocity == velocityBeforeSpecial
+            ? flightStart : ball.position;
+      }
 
       final outlaneDrain = _arcadeLayout && ball.position.dy > 690 && (ball.position.dx < 75 || (ball.position.dx > 294 && ball.position.dx < 336));
       if (outlaneDrain || ball.position.dy > 745 ||
@@ -1187,6 +1210,7 @@ class PinballGame extends FlameGame {
       if (ball.trail.length > 7) ball.trail.removeAt(0);
     }
 
+    _resolveMultiballContacts(freeDeckStarts);
     if (_balls.isEmpty && !_finished) {
       _objectives.clearPassageChain();
       if (_ballSaverUntil > _time) {
@@ -1214,6 +1238,40 @@ class PinballGame extends FlameGame {
         onGameFinished(_score);
       } else {
         _prepareBall();
+      }
+    }
+  }
+
+  void _resolveMultiballContacts(Map<_Ball, Offset> starts) {
+    final deck = _balls.where((b) => b.onFreeDeck && starts.containsKey(b))
+        .toList(growable: false);
+    for (var i = 0; i < deck.length; i++) {
+      for (var j = i + 1; j < deck.length; j++) {
+        final a = deck[i];
+        final b = deck[j];
+        // A rail rebound or prior pair contact changes the trajectory:
+        // do not sweep a fictitious straight line across the table.
+        final swept = starts[a] != a.position && starts[b] != b.position;
+        final contact = resolveBallPair(
+          firstPrevious: swept ? starts[a]! : a.position,
+          secondPrevious: swept ? starts[b]! : b.position,
+          firstPosition: a.position, secondPosition: b.position,
+          firstVelocity: a.velocity, secondVelocity: b.velocity,
+          diameter: 2 * _ballRadius,
+        );
+        if (contact == null) continue;
+        a.position = contact.firstPosition;
+        b.position = contact.secondPosition;
+        a.velocity = contact.firstVelocity;
+        b.velocity = contact.secondVelocity;
+        starts[a] = a.position;
+        starts[b] = b.position;
+        if (a.trail.isNotEmpty) a.trail[a.trail.length - 1] = a.position;
+        if (b.trail.isNotEmpty) b.trail[b.trail.length - 1] = b.position;
+        // Steel-to-steel contact is not a scoring switch.
+        if (contact.impulse > 200) {
+          _railImpactSound((a.position + b.position) / 2, -contact.impulse);
+        }
       }
     }
   }
