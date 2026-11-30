@@ -17,28 +17,72 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout preserved stable preview
+        uses: actions/checkout@v4
         with:
           ref: 5669d8b8e02ff351cab7f6df1e819bcaec2735ff
           persist-credentials: false
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - name: Resolve packages
+
+      - name: Resolve stable packages
         run: flutter pub get
-      - name: Analyze (warnings and errors block preview)
+
+      - name: Analyze stable preview
         run: flutter analyze --no-fatal-infos
-      - name: Test
+
+      - name: Test stable preview
         run: flutter test
-      - name: Compile playable web preview
+
+      - name: Build preserved root game
         run: flutter build web --release --base-href /pinball_universes/
+
+      - name: Preserve root game into deployment
+        run: |
+          mkdir -p preview_dist
+          cp -a build/web/. preview_dist/
+
+      - name: Checkout new verified mechanical test build
+        uses: actions/checkout@v4
+        with:
+          ref: be65b6cd5ae6f614c9ec76490704e5bd032dbe30
+          path: pinball_test
+          persist-credentials: false
+
+      - name: Resolve test build packages
+        working-directory: pinball_test
+        run: flutter pub get
+
+      - name: Analyze new test build
+        working-directory: pinball_test
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test new build physics and mechanics
+        working-directory: pinball_test
+        run: flutter test
+
+      - name: Compile new standalone phone browser test build
+        working-directory: pinball_test
+        run: flutter build web --release --base-href /pinball_universes/test/
+
+      - name: Install new build under separate test URL
+        run: |
+          mkdir -p preview_dist/test
+          cp -a pinball_test/build/web/. preview_dist/test/
+          test -f preview_dist/index.html
+          test -f preview_dist/test/index.html
+          printf '%s\n' 'Stable preview: /pinball_universes/' 'Test preview: /pinball_universes/test/'
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: build/web
+          path: preview_dist
           retention-days: 14
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
@@ -49,6 +93,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publish preview
+      - name: Publish stable and test preview together
         id: deployment
         uses: actions/deploy-pages@v4
