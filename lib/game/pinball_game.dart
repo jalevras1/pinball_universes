@@ -16,6 +16,7 @@ import 'upper_return_lane.dart';
 import 'machine_passages.dart';
 import 'arcade_objectives.dart';
 import 'rollover_bank.dart';
+import 'spinner_target.dart';
 import 'arcade_contact.dart';
 import 'multiball_contact.dart';
 import 'brass_switchyard.dart';
@@ -145,6 +146,9 @@ class PinballGame extends FlameGame {
       ArtworkRampNetwork.forTable(table.id);
   late final ArcadeObjectives _objectives = ArcadeObjectives(table);
   late final RolloverBank _rolloverBank = RolloverBank(table.id);
+  late final SpinnerTarget? _spinner = SpinnerTarget.forBoard(table.id);
+  @visibleForTesting
+  SpinnerTarget? get debugSpinner => _spinner;
   @visibleForTesting
   RolloverBank get debugRolloverBank => _rolloverBank;
   late final List<MachinePassage> _machinePassages =
@@ -710,6 +714,7 @@ class PinballGame extends FlameGame {
     _hits = 0;
     _objectives.reset();
     _rolloverBank.reset();
+    _spinner?.reset();
     _lastBankGlow = -100;
     _ballsToPlay = 3;
     _finished = false;
@@ -779,6 +784,7 @@ class PinballGame extends FlameGame {
                 target.radius + _ballRadius + 2));
     if (_objectives.tick(_time, canRestore: bankClear)) _notifyHud();
     if (_rolloverBank.tick(_time)) _notifyHud();
+    _advanceSpinner(dt);
     if (_awardText.isNotEmpty && _time >= _awardTextUntil) {
       _awardText = '';
       _notifyHud();
@@ -1183,6 +1189,7 @@ class PinballGame extends FlameGame {
         }
       }
       _resolveRolloverSwitches(previousPosition, ball.position);
+      _resolveSpinner(ball, previousPosition);
       if (_captureCitadelBall(ball)) continue;
       if (_resolveBrassSwitchyard(ball, previousPosition)) continue;
       final beforeSpecial = ball.position;
@@ -1212,6 +1219,7 @@ class PinballGame extends FlameGame {
     _resolveMultiballContacts(freeDeckStarts);
     if (_balls.isEmpty && !_finished) {
       _objectives.clearPassageChain();
+      _spinner?.stop();
       if (_ballSaverUntil > _time) {
         _ballSaverUntil = 0;
         _announce('BALL SAVED', seconds: 1.8);
@@ -1239,6 +1247,33 @@ class PinballGame extends FlameGame {
         _prepareBall();
       }
     }
+  }
+
+  void _resolveSpinner(_Ball ball, Offset previous) {
+    final spinner = _spinner;
+    if (spinner == null ||
+        !spinner.strike(previous, ball.position, ball.velocity, _time)) return;
+    // A freely rotating plate slows the normal component without stopping
+    // the ball or manufacturing another launch impulse.
+    ball.velocity = Offset(ball.velocity.dx, ball.velocity.dy * 0.85);
+    _pulse(spinner.center, table.secondary, size: 0.7);
+    audio?.play(PinballSound.gate);
+    _logDeveloperEvent('SPINNER CONTACT');
+  }
+
+  void _advanceSpinner(double dt) {
+    final spinner = _spinner;
+    if (spinner == null) return;
+    final turns = spinner.advance(dt);
+    if (turns == 0) return;
+    // Each physical revolution closes the score switch, but does not count
+    // as another major hardware hit toward automatic multiball.
+    final points = turns * SpinnerTarget.pointsPerTurn *
+        (_scoreBoostUntil > _time ? 2 : 1);
+    _score += points;
+    _announce('SPINNER +$points', seconds: 0.8);
+    _logDeveloperEvent('SPINNER ${spinner.turns} TURNS +$points');
+    _notifyHud();
   }
 
   void _resolveRolloverSwitches(Offset previous, Offset current) {
@@ -1898,6 +1933,7 @@ class PinballGame extends FlameGame {
     }
 
     _drawRolloverInserts(c);
+    _drawSpinnerHardware(c);
     _drawArcadeDropTargets(c);
     _drawImpacts(c);
 
@@ -1997,6 +2033,35 @@ class PinballGame extends FlameGame {
     canvas.rotate(angle);
     _drawCenteredSprite(canvas, image, Offset.zero, radius);
     canvas.restore();
+  }
+
+  void _drawSpinnerHardware(Canvas c) {
+    final spinner = _spinner;
+    if (spinner == null) return;
+    final p = spinner.center;
+    final w = SpinnerTarget.halfWidth;
+    final axle = Paint()
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = 2.0
+      ..color = _hardwareMetal;
+    c.drawLine(p - Offset(w + 3, 0), p + Offset(w + 3, 0), axle);
+    final face = math.cos(spinner.angle);
+    final height = math.max(1.5, face.abs() * 11);
+    final blade = Rect.fromCenter(center: p, width: w * 1.8, height: height);
+    final shape = RRect.fromRectAndRadius(blade, const Radius.circular(1.5));
+    c.drawRRect(shape.shift(const Offset(0, 2)),
+        Paint()..color = const Color(0x88000000));
+    c.drawRRect(shape, Paint()..shader = LinearGradient(
+        colors: [const Color(0xFFF4E8D4), _hardwareMetal,
+          const Color(0xFF242A35)]).createShader(blade));
+    c.drawLine(p - Offset(w * 0.65, 0), p + Offset(w * 0.65, 0),
+        Paint()..strokeWidth = 1.2..color = table.accent
+            .withValues(alpha: face >= 0 ? 0.85 : 0.30));
+    for (final dx in [-w - 3, w + 3]) {
+      c.drawCircle(p + Offset(dx, 0), 3.0,
+          Paint()..color = const Color(0xFF22252D));
+      c.drawCircle(p + Offset(dx, 0), 1.6, axle);
+    }
   }
 
   void _drawRolloverInserts(Canvas c) {
