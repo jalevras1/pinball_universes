@@ -591,6 +591,7 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
   final Map<int, bool> _pointers = <int, bool>{};
   int? _cabinetPlungerPointer;
   double _cabinetPlungerStartY = 0;
+  double _cabinetPlungerTravel = 0;
   int _peakScore = 0;
   bool _resultDialogShown = false;
   bool _developerOpen = false;
@@ -672,6 +673,10 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
         )) {
       _cabinetPlungerPointer = event.pointer;
       _cabinetPlungerStartY = viewport.dy;
+      final grip = CabinetPlungerInput.toWorld(
+        viewport, viewWidth: width, viewHeight: height,
+      );
+      _cabinetPlungerTravel = CabinetPlungerInput.boardHeight - grip.dy - 8;
       _game.plunger.cancel();
       return;
     }
@@ -688,7 +693,12 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
       viewWidth: width,
       viewHeight: height,
     );
-    _game.plunger.pull(traveled);
+    _game.plunger.pull(CabinetPlungerInput.mapPull(
+      traveled,
+      available: _cabinetPlungerTravel,
+      minimum: _game.plunger.minimumPullPixels,
+      full: _game.plunger.fullPullPixels,
+    ));
   }
 
   void _handleUp(int pointer, {bool cancelled = false}) {
@@ -1032,4 +1042,3 @@ String _formatScore(int score) {
   final raw = score.toString();
   return raw.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
 }
-

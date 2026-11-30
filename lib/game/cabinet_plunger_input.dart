@@ -45,4 +45,18 @@ class CabinetPlungerInput {
     required double viewWidth,
     required double viewHeight,
   }) => math.max(0, downInViewportPixels) / viewScale(viewWidth, viewHeight);
+
+  /// Keep the tap threshold physical, then scale the remaining stroke to
+  /// the space under the grip. The cabinet edge is stable across viewports.
+  static double mapPull(double distance, {
+    required double available,
+    required double minimum,
+    required double full,
+  }) {
+    if (available <= minimum || !distance.isFinite) return 0;
+    if (distance <= minimum || available >= full) return distance;
+    final fraction = ((distance - minimum) / (available - minimum))
+        .clamp(0.0, 1.0);
+    return minimum + (full - minimum) * fraction;
+  }
 }

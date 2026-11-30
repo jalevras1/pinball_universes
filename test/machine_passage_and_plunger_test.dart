@@ -26,6 +26,19 @@ void main() {
         viewWidth: width, viewHeight: height), 0);
   });
 
+  test('low grips reach full power and preserve the deliberate pull threshold', () {
+    for (final travel in [23.0, 48.0, 96.0, 176.0]) {
+      double pull(double d) => CabinetPlungerInput.mapPull(d,
+          available: travel, minimum: 8, full: 96);
+      expect(pull(0), 0);
+      expect(pull(7), 7);
+      expect(pull(8), 8);
+      final end = travel < 96 ? travel : 96.0;
+      expect(pull((8 + end) / 2), closeTo(52, 0.0001));
+      expect(pull(end), closeTo(96, 0.0001));
+    }
+  });
+
   test('all nine boards have usable independent machine route graphs', () {
     final unique = <String>{};
     for (final table in pinballTables) {
@@ -89,6 +102,29 @@ void main() {
   });
 
   for (final table in pinballTables) {
+    test('${table.id.name} low-grip full stroke feeds the playfield', () {
+      final game = PinballGame(table: table, onGameFinished: (_) {});
+      game.debugInitializePhysics();
+      game.plunger.pull(CabinetPlungerInput.mapPull(23,
+          available: 23, minimum: game.plunger.minimumPullPixels,
+          full: game.plunger.fullPullPixels));
+      game.launch(strength: game.plunger.release()!);
+      var traversedReturn = false;
+      for (var i = 0; i < 360; i++) {
+        game.debugStepPhysics(1 / 120);
+        if (game.debugBallInUpperReturn) traversedReturn = true;
+        if (traversedReturn && !game.debugBallInUpperReturn) break;
+      }
+      expect(traversedReturn, isTrue);
+      expect(game.debugBallInUpperReturn, isFalse);
+      expect(game.debugBallPositions.single.dx, lessThan(336));
+      final exit = game.debugBallPositions.single;
+      game.debugStepPhysics(1 / 120);
+      expect(game.debugBallPositions.single, isNot(exit));
+      game.hud.dispose();
+      game.developerEvents.dispose();
+    });
+
     for (var side = 0; side < 2; side++) {
       test('${table.id.name} has a playable, testable machine passage $side',
           () {
