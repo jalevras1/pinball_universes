@@ -20,7 +20,6 @@ void main() {
       var minXAbove = 1000.0;
       var minY = 1000.0;
       var maxX = -1000.0;
-      var didExit = false;
       var sawLeft = false;
       final samples = <String>[];
       var frameExited = -1;
