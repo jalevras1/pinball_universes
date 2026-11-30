@@ -256,7 +256,7 @@ class PinballGame extends FlameGame {
   /// Repeat real contact scenarios without restarting the app. No points are
   /// injected directly: the physics collision or drain must actually occur.
   bool runDeveloperScenario(PinballDeveloperScenario scenario) {
-    if (_rails.isEmpty) return false;
+    if (_rails.isEmpty || !scenario.supports(table.id)) return false;
     developerSession = true;
     if (_paused) togglePause();
     if (_finished) restart();
@@ -351,6 +351,27 @@ class PinballGame extends FlameGame {
           target.center + Offset(0, target.radius + _ballRadius - 0.5),
           const Offset(0, -420),
         );
+        leftPressed = false;
+        rightPressed = false;
+      case PinballDeveloperScenario.rolloverContact:
+        final index = _rolloverBank.switches.indexWhere(
+          (s) => !_rolloverBank.isLit(_rolloverBank.switches.indexOf(s)),
+        );
+        if (index < 0) return false;
+        final center = _rolloverBank.switches[index].center;
+        debugPlaceBall(center - const Offset(0, 3), const Offset(0, 500));
+        leftPressed = false;
+        rightPressed = false;
+      case PinballDeveloperScenario.spinnerContact:
+        final spinner = _spinner!;
+        debugPlaceBall(spinner.center - const Offset(0, 3),
+            const Offset(0, 700));
+        leftPressed = false;
+        rightPressed = false;
+      case PinballDeveloperScenario.saucerContact:
+        final saucer = _saucer!;
+        debugPlaceBall(saucer.center - const Offset(0, 12),
+            const Offset(0, 400));
         leftPressed = false;
         rightPressed = false;
       case PinballDeveloperScenario.drain:
@@ -1815,6 +1836,35 @@ class PinballGame extends FlameGame {
         bumper.radius + _ballRadius,
         bumperPaint,
       );
+    }
+    final sensor = Paint()
+      ..color = const Color(0xFF69BFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    for (final lane in _rolloverBank.switches) {
+      c.drawLine(lane.center - Offset(lane.halfWidth, 0),
+          lane.center + Offset(lane.halfWidth, 0), sensor);
+    }
+    final spinner = _spinner;
+    if (spinner != null) {
+      c.drawLine(spinner.center - const Offset(SpinnerTarget.halfWidth, 0),
+          spinner.center + const Offset(SpinnerTarget.halfWidth, 0), sensor);
+    }
+    final saucer = _saucer;
+    if (saucer != null) {
+      c.drawCircle(saucer.center, KickoutSaucer.mouthRadius, sensor);
+    }
+    for (var i = 0; i < _objectives.targets.length; i++) {
+      if (_objectives.healthAt(i) == 0) continue;
+      final target = _objectives.targets[i];
+      c.drawCircle(target.center, target.radius + _ballRadius, bumperPaint);
+    }
+    for (final route in _machinePassages) {
+      for (var i = 1; i < route.points.length; i++) {
+        c.drawLine(route.points[i - 1], route.points[i], sensor);
+      }
+      c.drawCircle(route.entrance, 4, sensor);
+      c.drawCircle(route.exit, 4, sensor);
     }
     for (final left in <bool>[true, false]) {
       final pivot = left ? _leftPivot : _rightPivot;
