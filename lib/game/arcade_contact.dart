@@ -101,3 +101,27 @@ Offset flipperKick(Offset reflected, bool left, double leverage) {
   );
   return result.distance > 1600 ? result * (1600 / result.distance) : result;
 }
+
+
+/// Held paddles can cradle slow balls on their upper face. No snapping or
+/// attraction: an actual incoming contact dissipates normal energy while
+/// preserving most of the tangential motion along the illustrated paddle.
+Offset cushionHeldFlipper(Offset incoming, Offset normal, double leverage) {
+  final vn = _dot(incoming, normal);
+  if (normal.dy > -0.45 || leverage < 0.08 || leverage > 0.92 ||
+      vn >= 0 || -vn > 430) return incoming;
+  final tangent = incoming - normal * vn;
+  return tangent * 0.91 - normal * (vn * 0.10);
+}
+
+/// The powered stroke changes direction with the contact point. A heel shot
+/// stays closer to vertical; a late tip shot travels farther across the board.
+/// Keep the existing arcade strength envelope and cap total velocity.
+Offset aimedFlipperKick(Offset reflected, bool left, double leverage) {
+  final t = leverage.clamp(0.0, 1.0).toDouble();
+  final angle = 0.06 + 0.48 * t;
+  final strength = math.max(630.0, reflected.dy.abs() * 0.95 + 220 + 230 * t);
+  final direction = Offset((left ? 1 : -1) * math.sin(angle), -math.cos(angle));
+  final result = direction * strength + Offset(reflected.dx * 0.20, 0);
+  return result.distance > 1600 ? result * (1600 / result.distance) : result;
+}
