@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:premium_pinball/game/pinball_game.dart';
+import 'package:premium_pinball/game/flipper_art_profile.dart';
 import 'package:premium_pinball/game/table_data.dart';
 
 void main() {
@@ -123,7 +124,18 @@ void main() {
         onGameFinished: (_) {},
       );
       game.debugInitializePhysics();
-      game.debugPlaceBall(Offset(left ? 174 : 226, 644), const Offset(0, 400));
+      final profile = FlipperArtProfile.forUniverse(pinballTables.first.universe);
+      final pivot = left ? profile.leftPivot : profile.rightPivot;
+      final tip = left
+          ? pivot + Offset.fromDirection(profile.leftAngle - 0.94,
+              profile.leftLength)
+          : pivot + Offset.fromDirection(
+              3.141592653589793 - profile.rightAngle + 0.94,
+              profile.rightLength);
+      final impact = Offset.lerp(pivot, tip, 0.5)!;
+      // Descend onto the actual art-aligned moving paddle, not the old
+      // placeholder y=664 position.
+      game.debugPlaceBall(impact - const Offset(0, 18), const Offset(0, 430));
       game.leftPressed = left;
       game.rightPressed = !left;
       for (var i = 0; i < 12 && game.hud.value.score == 0; i++) {

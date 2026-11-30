@@ -231,11 +231,11 @@ class PinballGame extends FlameGame {
         restart();
         launch(strength: 1);
       case PinballDeveloperScenario.leftFlipper:
-        debugPlaceBall(const Offset(174, 644), const Offset(0, 400));
+        _aimDeveloperFlipperContact(true);
         leftPressed = true;
         rightPressed = false;
       case PinballDeveloperScenario.rightFlipper:
-        debugPlaceBall(const Offset(226, 644), const Offset(0, 400));
+        _aimDeveloperFlipperContact(false);
         leftPressed = false;
         rightPressed = true;
       case PinballDeveloperScenario.bumperContact:
@@ -300,6 +300,15 @@ class PinballGame extends FlameGame {
     var target = cycle * CitadelBallLock.period + phase;
     if (target <= _time) target += CitadelBallLock.period;
     _time = target;
+  }
+
+  void _aimDeveloperFlipperContact(bool left) {
+    // The developer harness must use the exact same illustrated pivot,
+    // length and rotation as actual physical/flipper rendering.
+    final pivot = left ? _leftPivot : _rightPivot;
+    final raisedTip = _flipperTip(pivot, left, 1);
+    final midpoint = Offset.lerp(pivot, raisedTip, 0.5)!;
+    debugPlaceBall(midpoint - const Offset(0, 18), const Offset(0, 430));
   }
 
   void _advanceDeveloperSwitchyardPhase(double phase) {
