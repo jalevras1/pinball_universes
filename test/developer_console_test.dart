@@ -43,12 +43,8 @@ void main() {
     expect(find.text('DEVELOPER • LIVE TEST'), findsOneWidget);
     for (final scenario in PinballDeveloperScenario.values) {
       expect(find.text(scenario.label),
-          scenario == PinballDeveloperScenario.moonbridgeRamp ||
-                  scenario == PinballDeveloperScenario.citadelLock ||
-                  scenario == PinballDeveloperScenario.citadelRelease ||
-                  scenario == PinballDeveloperScenario.brassLeftRoute ||
-                  scenario == PinballDeveloperScenario.brassRightRoute
-              ? findsNothing : findsOneWidget);
+          scenario.supports(PinballTableId.astralOrrery)
+              ? findsOneWidget : findsNothing);
     }
     await tester.tap(find.text(PinballDeveloperScenario.weakLaunch.label));
     expect(requested, PinballDeveloperScenario.weakLaunch);
@@ -293,4 +289,29 @@ void main() {
     game.hud.dispose();
     game.developerEvents.dispose();
   });
+
+  test('new hardware developer scenarios are board-aware and score only on contact', () {
+    for (final table in pinballTables) {
+      final game = PinballGame(table: table, onGameFinished: (_) {});
+      game.debugInitializePhysics();
+      for (final scenario in [
+        PinballDeveloperScenario.rolloverContact,
+        PinballDeveloperScenario.spinnerContact,
+        PinballDeveloperScenario.saucerContact,
+      ]) {
+        game.restart();
+        expect(game.runDeveloperScenario(scenario), scenario.supports(table.id));
+        expect(game.hud.value.score, 0);
+        if (!scenario.supports(table.id)) continue;
+        for (var i = 0; i < 180 && game.hud.value.score == 0; i++) {
+          game.debugStepPhysics(1 / 120);
+        }
+        expect(game.hud.value.score, greaterThan(0),
+            reason: '${table.id.name} ${scenario.label}');
+      }
+      game.hud.dispose();
+      game.developerEvents.dispose();
+    }
+  });
+
 }
