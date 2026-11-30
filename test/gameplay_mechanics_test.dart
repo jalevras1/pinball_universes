@@ -55,8 +55,18 @@ void main() {
         // must continue for that frame's remaining duration.
         expect(game.debugBallPositions.single.dy, lessThanOrEqualTo(198));
         expect(game.debugBallPositions.single.dy, greaterThan(190));
-        expect(game.debugBallVelocities.single.dx, closeTo(0, 1));
-        expect(game.debugBallVelocities.single.dy, lessThan(0));
+        expect(game.debugBallInUpperReturn, isTrue);
+        // The ball is now constrained to the raised rail, so its FREE-FLIGHT
+        // velocity is zero, but its POSITION must keep moving smoothly
+        // along the actual route on subsequent fixed physics steps.
+        expect(game.debugBallVelocities.single, Offset.zero);
+        final atMouth = game.debugBallPositions.single;
+        for (var frame = 0; frame < 8; frame++) {
+          game.debugStepPhysics(1 / 120);
+        }
+        expect(game.debugBallInUpperReturn, isTrue);
+        expect((game.debugBallPositions.single - atMouth).distance,
+            greaterThan(5));
         expect(game.hud.value.score, 0);
         expect(game.hud.value.balls, 3);
       });

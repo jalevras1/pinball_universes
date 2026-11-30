@@ -69,7 +69,7 @@ class ArcadeObjectives {
       case PinballTableId.grandMechanism:
         return const [Offset(399, 745), Offset(508, 746), Offset(621, 744)];
       case PinballTableId.chronoCitadel:
-        return const [Offset(307, 788), Offset(709, 788), Offset(512, 915)];
+        return const [Offset(307, 788), Offset(709, 788), Offset(512, 655)];
       case PinballTableId.brassLabyrinth:
         return const [Offset(406, 660), Offset(624, 658), Offset(515, 776)];
     }

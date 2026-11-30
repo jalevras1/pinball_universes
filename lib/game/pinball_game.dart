@@ -894,6 +894,22 @@ class PinballGame extends FlameGame {
           _notifyHud();
           continue;
         } else if (shot.phase == ShooterPhase.exited) {
+          // A near-miss hits the raised return lip too slowly. It falls back
+          // inside the same straight tube rather than being magically pulled
+          // onto a ramp. No loss of ball and no free points.
+          if (-shot.velocityY < -UpperReturnLane.minEntranceVelocityY) {
+            final remainder = shot.remainingDt;
+            ball.position = Offset(
+              _shooterLane.centerX,
+              shot.y + shot.velocityY * remainder +
+                  0.5 * _shooterLane.gravity * remainder * remainder - 0.001,
+            );
+            ball.velocity = Offset(
+              0, shot.velocityY + _shooterLane.gravity * remainder,
+            );
+            _logDeveloperEvent('WEAK PLUNGE REJECTED AT UPPER LIP');
+            continue;
+          }
           // Handoff at the exact same (352, 198) tube exit, with NO frame of
           // free flight or unexplained jump to a second entrance.
           // Integrate the unspent subframe into the raised visible rail.
