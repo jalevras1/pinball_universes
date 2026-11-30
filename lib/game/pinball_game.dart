@@ -10,6 +10,7 @@ import '../audio/pinball_audio.dart';
 import 'developer_scenarios.dart';
 import 'citadel_ball_lock.dart';
 import 'approved_board_geometry.dart';
+import 'upper_return_lane.dart';
 import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
@@ -56,6 +57,11 @@ class _Ball {
   // Raised Moonbridge travel is a distinct, collider-free flight state.
   double moonbridgeDistance = -1;
   double moonbridgeCooldown = 0;
+  // A separate upper launch-channel state. The physical plunger still moves
+  // straight up; the raised return directs the ball onto each unique board.
+  double upperReturnDistance = -1;
+  double upperReturnSpeed = 0;
+  bool justExitedShooter = false;
   // Independent elevated travel state for Brass Labyrinth's two tunnel routes.
   int switchyardLane = -1;
   double switchyardDistance = 0;
@@ -150,6 +156,10 @@ class PinballGame extends FlameGame {
 
   @visibleForTesting
   bool get debugBallInTube => _balls.any((ball) => ball.inShooterLane);
+
+  @visibleForTesting
+  bool get debugBallInUpperReturn =>
+      _balls.any((ball) => ball.upperReturnDistance >= 0);
 
   @visibleForTesting
   bool get debugBallInMoonbridge =>
@@ -655,6 +665,27 @@ class PinballGame extends FlameGame {
 
     for (final ball in List<_Ball>.of(_balls)) {
       if (ball.inShooter) continue;
+      // While the ball is under the raised return cover, it follows a
+      // continuous route rather than colliding with unrelated lower rails.
+      if (ball.upperReturnDistance >= 0) {
+        final step = UpperReturnLane.advance(
+          table.id, ball.upperReturnDistance, dt, ball.upperReturnSpeed,
+        );
+        ball.position = step.position;
+        ball.upperReturnDistance = step.distance;
+        ball.velocity = Offset.zero;
+        if (step.finished) {
+          ball.upperReturnDistance = -1;
+          ball.justExitedShooter = false;
+          ball.velocity = UpperReturnLane.exitVelocity(
+            table.id, ball.upperReturnSpeed,
+          );
+          _logDeveloperEvent('UPPER RETURN EXIT ${table.id.name}');
+        }
+        ball.trail.add(ball.position);
+        if (ball.trail.length > 7) ball.trail.removeAt(0);
+        continue;
+      }
       // A raised switchyard ball must never collide with rails/bumpers below.
       // The actual 85-point artwork curves are the physics source of truth.
       if (table.id == PinballTableId.brassLabyrinth &&
@@ -742,6 +773,7 @@ class PinballGame extends FlameGame {
           // Hand unused frame time directly to the playfield. Without this,
           // near-identical launches diverge at different physics tick rates.
           ball.inShooterLane = false;
+          ball.justExitedShooter = true;
           _logDeveloperEvent(
             'SHOOTER EXIT vY=${shot.velocityY.toStringAsFixed(0)}',
           );
@@ -762,6 +794,21 @@ class PinballGame extends FlameGame {
       if (speed > 1600) ball.velocity = ball.velocity * (1600 / speed);
       var previousPosition = ball.position;
       ball.position += ball.velocity * flightDt;
+      if (ball.justExitedShooter && UpperReturnLane.canCapture(
+        previous: previousPosition,
+        current: ball.position,
+        velocity: ball.velocity,
+      )) {
+        ball.upperReturnDistance = 0;
+        ball.upperReturnSpeed = UpperReturnLane.speedFor(ball.velocity);
+        ball.position = UpperReturnLane.entrance;
+        ball.velocity = Offset.zero;
+        ball.trail.clear();
+        _logDeveloperEvent('UPPER RETURN ENTRY ${table.id.name}');
+        // The ball has passed into a covered, elevated arc; it cannot be
+        // bounced backwards by the decorative guide segments below it.
+        continue;
+      }
       if (table.id == PinballTableId.moonfallSanctuary &&
           MoonbridgeRamp.canEnter(
             ball.position, ball.velocity, cooldown: ball.moonbridgeCooldown,
