@@ -24,7 +24,7 @@ class UpperReturnLane {
       <PinballTableId, List<Offset>>{
     PinballTableId.astralOrrery: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(348, 169), Offset(339, 156),
-      Offset(323, 144), Offset(298, 140), Offset(276, 158),
+      Offset(323, 144), Offset(289, 173), Offset(271, 191),
     ],
     PinballTableId.moonfallSanctuary: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(345, 172), Offset(332, 157),
@@ -32,19 +32,19 @@ class UpperReturnLane {
     ],
     PinballTableId.nebulaTempest: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(345, 169), Offset(329, 152),
-      Offset(307, 146), Offset(281, 158), Offset(259, 177),
+      Offset(307, 146), Offset(284, 173), Offset(266, 191),
     ],
     PinballTableId.circuitVelocity: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 166), Offset(334, 152),
-      Offset(313, 147), Offset(287, 158), Offset(264, 179),
+      Offset(313, 147), Offset(267, 187), Offset(249, 205),
     ],
     PinballTableId.quantumGrid: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 172), Offset(336, 162),
-      Offset(316, 151), Offset(293, 149), Offset(268, 165),
+      Offset(316, 151), Offset(253, 163), Offset(235, 181),
     ],
     PinballTableId.reactorRush: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(348, 170), Offset(334, 160),
-      Offset(315, 148), Offset(294, 153), Offset(274, 169),
+      Offset(315, 148), Offset(251, 163), Offset(233, 181),
     ],
     PinballTableId.grandMechanism: [
       Offset(352, 198), Offset(352, 190), Offset(352, 182), Offset(347, 170), Offset(332, 161),
