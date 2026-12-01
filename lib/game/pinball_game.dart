@@ -1918,6 +1918,10 @@ class PinballGame extends FlameGame {
   // All playable hardware below is drawn directly from the solver's own
   // coordinates. Artwork is limited to flat, non-colliding deck engravings.
   // The same renderer builds nine genuinely distinct mechanical layouts.
+  @visibleForTesting
+  void debugRenderMechanicalCabinet(Canvas canvas) =>
+      _renderMechanicalCabinet(canvas);
+
   void _renderMechanicalCabinet(Canvas c) {
     final frame = RRect.fromRectAndRadius(
         const Rect.fromLTWH(12, 12, 376, 736), const Radius.circular(22));
@@ -2161,7 +2165,7 @@ class PinballGame extends FlameGame {
       c.drawLine(p + unit * (r * .38), p + unit * (r * .62),
         Paint()..strokeWidth = .9..color = const Color(0xCCF5F4EE));
     }
-    _cabinetLabel(c, '${bumper.value}', p, size: math.min(7, r * .35),
+    _cabinetLabel(c, '${bumper.value}', p, size: math.min(7.0, r * .35),
       color: const Color(0xFFFEFAF0));
   }
 
