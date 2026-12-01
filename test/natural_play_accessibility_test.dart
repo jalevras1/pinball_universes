@@ -19,17 +19,19 @@ void main() {
       var freePlayRuns = 0;
       var maximumScore = 0;
       var longestPlay = 0;
+      var entered = false;
       void collect() {
         final events = game.developerEvents.value;
         if (events.isEmpty) return;
         final event = events.last;
+        if (event.endsWith('UPPER RETURN EXIT ${table.id.name}')) entered = true;
         const passage = 'MACHINE PASSAGE EXIT ';
         const ramp = 'ART RAMP EXIT ';
         if (event.contains(passage)) {
           completedPassages.add(event.split(passage).last);
         }
         if (event.contains(ramp)) {
-          completedRamps.add(event.split(ramp).last);
+          completedRamps.add(event.split(ramp).last.split(' ').first);
         }
         for (final hardware in ['BUMPER ', 'FLIPPER HIT', 'SLINGSHOT',
           'ROLLOVER ', 'SPINNER CONTACT', 'SAUCER CAPTURE', 'TARGET BROKEN']) {
@@ -45,7 +47,7 @@ void main() {
           game.restart();
           game.clearDeveloperEvents();
           game.launch(strength: power);
-          var entered = false;
+          entered = false;
           for (var frame = 0; frame < 2400; frame++) {
             final positions = game.debugBallPositions;
             final velocities = game.debugBallVelocities;
@@ -54,7 +56,6 @@ void main() {
             for (var i = 0; i < positions.length; i++) {
               final p = positions[i];
               final v = velocities[i];
-              if (p.dx < 328.5 && p.dy < 205) entered = true;
               if (policy == 0 || p.dy < 560 || v.dy < 0) continue;
               final threshold = 570.0 + policy * 13;
               final ready = p.dy >= threshold && (frame % 19) < 12;
@@ -91,8 +92,8 @@ void main() {
           'maxFrames=$longestPlay');
       game.hud.dispose();
       game.developerEvents.dispose();
-      expect(freePlayRuns, greaterThan(0),
-          reason: '${table.id.name} failed to enter free play on all natural launches');
+      expect(freePlayRuns, 24,
+          reason: '${table.id.name} must release all six qualifying pulls under all four flipper policies');
     });
   }
 }

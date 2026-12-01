@@ -686,7 +686,7 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
     _syncFlippers();
   }
 
-  void _handleMove(PointerMoveEvent event, double width, double height) {
+  void _updatePull(PointerEvent event, double width, double height) {
     if (_cabinetPlungerPointer != event.pointer) return;
     final traveled = CabinetPlungerInput.pullFromDrag(
       event.localPosition.dy - _cabinetPlungerStartY,
@@ -814,8 +814,11 @@ class _PinballPlayScreenState extends State<PinballPlayScreen> {
               onPointerDown: (event) =>
                   _handleDown(event, screen.width, screen.height),
               onPointerMove: (event) =>
-                  _handleMove(event, screen.width, screen.height),
-              onPointerUp: (event) => _handleUp(event.pointer),
+                  _updatePull(event, screen.width, screen.height),
+              onPointerUp: (event) {
+                _updatePull(event, screen.width, screen.height);
+                _handleUp(event.pointer);
+              },
               onPointerCancel: (event) =>
                   _handleUp(event.pointer, cancelled: true),
               child: GameWidget(game: _game),

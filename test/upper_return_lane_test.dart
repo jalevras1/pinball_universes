@@ -23,6 +23,23 @@ void main() {
     }
   });
 
+  test('qualifying pulls preserve strength and follow each outlet tangent', () {
+    for (final route in UpperReturnLane.routes.entries) {
+      final points = route.value;
+      final end = points.last - points[points.length - 2];
+      var previous = 0.0;
+      for (final incoming in [260.0, 350.0, 500.0, 700.0, 950.0, 1220.0]) {
+        final speed = UpperReturnLane.speedFor(Offset(0, -incoming));
+        expect(speed, greaterThan(previous));
+        expect(speed, lessThanOrEqualTo(incoming));
+        final exit = UpperReturnLane.exitVelocity(route.key, speed);
+        expect(exit.distance, closeTo(speed, 1e-8));
+        expect((exit / speed - end / end.distance).distance, lessThan(1e-8));
+        previous = speed;
+      }
+    }
+  });
+
   test('legacy capture sensor matches the actual physical shooter exit', () {
     expect(UpperReturnLane.canCapture(
       previous: const Offset(352, 202),
@@ -64,14 +81,21 @@ void main() {
       final game = PinballGame(table: table, onGameFinished: (_) {});
       game.debugInitializePhysics();
       game.launch(strength: 1);
-      var entered = false;
-      for (var i = 0; i < 500 && !entered; i++) {
+      var sawGuide = false;
+      for (var frame = 0; frame < 500; frame++) {
         game.debugStepPhysics(1 / 120);
-        for (final position in game.debugBallPositions) {
-          if (position.dx < 328.5 && position.dy < 205) entered = true;
+        if (game.debugBallInUpperReturn) {
+          sawGuide = true;
+        } else if (sawGuide) {
+          break;
         }
       }
-      expect(entered, isTrue, reason: table.title);
+      expect(sawGuide, isTrue, reason: table.title);
+      expect(game.debugBallInUpperReturn, isFalse);
+      expect(game.debugBallPositions.single, UpperReturnLane.routes[table.id]!.last);
+      final velocity = game.debugBallVelocities.single;
+      expect(velocity.dx, lessThan(0));
+      expect(velocity.dy, greaterThan(0));
       game.hud.dispose();
       game.developerEvents.dispose();
     });

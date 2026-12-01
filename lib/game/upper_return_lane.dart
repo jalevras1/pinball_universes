@@ -17,7 +17,7 @@ class UpperReturnLane {
 
   static const entrance = Offset(352, 198);
   static const minEntranceVelocityY = -260.0;
-  static const minSpeed = 330.0;
+  static const minSpeed = 240.0;
   static const maxSpeed = 560.0;
 
   static const Map<PinballTableId, List<Offset>> routes =
@@ -71,7 +71,8 @@ class UpperReturnLane {
       velocity.dy < minEntranceVelocityY;
 
   static double speedFor(Offset incomingVelocity) =>
-      (-incomingVelocity.dy * 0.41).clamp(minSpeed, maxSpeed).toDouble();
+      (minSpeed + (-incomingVelocity.dy + minEntranceVelocityY) * 0.30)
+          .clamp(minSpeed, maxSpeed).toDouble();
 
   static double length(PinballTableId id) {
     final path = routes[id]!;
@@ -106,8 +107,11 @@ class UpperReturnLane {
     return UpperReturnStep(maximum, route.last, true);
   }
 
-  static Offset exitVelocity(PinballTableId id, double speed) =>
-      Offset(-speed * 0.68, 210 + (speed - minSpeed) * 0.22);
+  static Offset exitVelocity(PinballTableId id, double speed) {
+    final route = routes[id]!;
+    final outlet = route.last - route[route.length - 2];
+    return outlet / outlet.distance * speed;
+  }
 }
 
 class UpperReturnStep {
