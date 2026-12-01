@@ -141,6 +141,9 @@ class PinballGame extends FlameGame {
   // cover. Never substitute the same obstacle layout across variants.
   late final ApprovedBoardGeometry _approvedGeometry =
       ApprovedArtworkCatalog.forTable(table.id);
+  // Geometry-first cabinet: no painted-in mechanical parts in gameplay.
+  // The legacy renderer remains available for rollback/reference only.
+  final bool _geometryFirst = true;
   bool get _approvedArtworkEnabled => true;
   late final FlipperArtProfile _flipperProfile =
       FlipperArtProfile.forUniverse(table.universe);
@@ -503,6 +506,10 @@ class PinballGame extends FlameGame {
     await super.onLoad();
     _configureTable();
     _ballSprite = await _loadSprite('assets/gameplay/steel_ball.png', 128);
+    if (_geometryFirst) {
+      if (!_spritesReleased) _prepareBall();
+      return;
+    }
     // Artwork already contains its own physical bumper shells. Preserve
     // scoring and hit flashes without decoding unused duplicate housing art.
     if (!_approvedArtworkEnabled) {
@@ -1807,7 +1814,11 @@ class PinballGame extends FlameGame {
         math.cos(_time * 71) * _shake * 2.2,
       );
     }
-    _renderBoard(canvas);
+    if (_geometryFirst) {
+      _renderMechanicalCabinet(canvas);
+    } else {
+      _renderBoard(canvas);
+    }
     if (developerCollisionOverlay) _renderDeveloperCollisionOverlay(canvas);
     canvas.restore();
   }
@@ -1901,6 +1912,438 @@ class PinballGame extends FlameGame {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
+  }
+
+
+  // All playable hardware below is drawn directly from the solver's own
+  // coordinates. Artwork is limited to flat, non-colliding deck engravings.
+  // The same renderer builds nine genuinely distinct mechanical layouts.
+  void _renderMechanicalCabinet(Canvas c) {
+    final frame = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(12, 12, 376, 736), const Radius.circular(22));
+    final inside = RRect.fromRectAndRadius(
+        const Rect.fromLTWH(23, 23, 354, 714), const Radius.circular(15));
+    c.drawRRect(frame, Paint()..shader = LinearGradient(
+      begin: Alignment.topLeft, end: Alignment.bottomRight,
+      colors: [const Color(0xFF161923), _hardwareMetal,
+        const Color(0xFF343840), _hardwareMetal, const Color(0xFF10141D)],
+      stops: const [0, .20, .48, .77, 1],
+    ).createShader(frame.outerRect));
+    c.drawRRect(frame.deflate(3), Paint()..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4..color = const Color(0xFFF1E3C9));
+    c.drawRRect(inside, Paint()..shader = RadialGradient(
+      center: const Alignment(-.25, -.3), radius: 1.05,
+      colors: [Color.lerp(table.base, table.secondary, .15)!,
+        table.base, const Color(0xFF04060B)],
+      stops: const [0, .47, 1],
+    ).createShader(inside.outerRect));
+    c.save();
+    c.clipRRect(inside);
+    _engraveDeck(c);
+    // Recessed straight launch channel: x=352 is the actual tube center.
+    final lane = RRect.fromRectAndRadius(
+        const Rect.fromLTRB(337.5, 198, 367.5, 733), const Radius.circular(6));
+    c.drawRRect(lane, Paint()..shader = const LinearGradient(
+      colors: [Color(0xFF090C12), Color(0xFF39424B), Color(0xFF14191F),
+        Color(0xFF070A10)], stops: [0, .24, .75, 1],
+    ).createShader(lane.outerRect));
+    c.drawRRect(lane.deflate(2), Paint()..style = PaintingStyle.stroke
+      ..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .7));
+    final trough = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(32, 706, 335, 745), const Radius.circular(8));
+    c.drawRRect(trough, Paint()..color = const Color(0xFF080B11));
+    c.drawLine(const Offset(42, 708), const Offset(325, 708),
+      Paint()..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .65));
+    // Actual rail segments, including kickers, form the complete lower deck.
+    for (final rail in _rails) {
+      _machinedRail(c, rail.a, rail.b, rail.width,
+        kicker: rail.kicker);
+    }
+    for (var i = 0; i < _bumpers.length; i++) {
+      _machinedBumper(c, _bumpers[i], i);
+    }
+    _drawRolloverInserts(c);
+    _drawSpinnerHardware(c);
+    _drawSaucerHardware(c);
+    _drawArcadeDropTargets(c);
+    _drawLiveMechanisms(c);
+    _drawPhysicalPlunger(c);
+    _machinedFlipper(c, true, _leftLift);
+    _machinedFlipper(c, false, _rightLift);
+    _drawImpacts(c);
+    // Lower-deck balls go behind raised hardware, never over a tunnel roof.
+    for (final ball in _balls) {
+      if (ball.onFreeDeck || ball.inShooter || ball.inShooterLane ||
+          ball.saucerReleaseAt >= 0) {
+        _drawMechanicalBall(c, ball);
+      }
+    }
+    // The continuous route centerlines are identical to those used for
+    // motion, including endpoints, rather than independently painted pipes.
+    for (var i = 0; i < _artworkRamps.length; i++) {
+      final route = _artworkRamps[i];
+      _machinedRoute(c, route.centerline, width: 23,
+        active: _balls.any((b) => b.artworkRampIndex == i));
+    }
+    _machinedRoute(c, UpperReturnLane.routes[table.id]!, width: 24,
+      active: debugBallInUpperReturn, entryMouth: false);
+    for (var i = 0; i < _machinePassages.length; i++) {
+      final route = _machinePassages[i];
+      _machinedRoute(c, route.points, width: 21, covered: route.isCovered,
+        active: _balls.any((b) => b.passageIndex == i));
+    }
+    if (table.id == PinballTableId.moonfallSanctuary) {
+      _machinedRoute(c, MoonbridgeRamp.centerline, width: 22,
+        active: debugBallInMoonbridge);
+    }
+    if (table.id == PinballTableId.brassLabyrinth) {
+      for (var i = 0; i < 2; i++) {
+        _machinedRoute(c, BrassSwitchyard.path(i), width: 21,
+          active: BrassSwitchyard.openSide(_time) == i);
+        if (BrassSwitchyard.openSide(_time) != i) {
+          _machinedRail(c, BrassSwitchyard.gateA(i),
+            BrassSwitchyard.gateB(i), 3, kicker: true);
+        }
+      }
+    }
+    for (final ball in _balls) {
+      if (ball.onFreeDeck || ball.inShooter || ball.inShooterLane ||
+          ball.saucerReleaseAt >= 0) continue;
+      if (ball.passageIndex >= 0 &&
+          _machinePassages[ball.passageIndex].hiddenAt(ball.passageDistance)) {
+        c.drawCircle(ball.position, 2.8,
+          Paint()..color = table.accent.withValues(alpha: .85));
+      } else {
+        _drawMechanicalBall(c, ball);
+      }
+    }
+    c.restore();
+    for (final p in const [Offset(22, 35), Offset(378, 35),
+        Offset(22, 725), Offset(378, 725)]) {
+      _fastener(c, p, 2.7);
+    }
+  }
+
+  void _engraveDeck(Canvas c) {
+    final ink = table.accent.withValues(alpha: .13);
+    final secondaryInk = table.secondary.withValues(alpha: .15);
+    final fine = Paint()..color = ink..style = PaintingStyle.stroke
+      ..strokeWidth = .65;
+    final center = Offset(184, 365 + table.variant * 12.0);
+    switch (table.universe) {
+      case PinballUniverseId.celestial:
+        for (final r in [45.0, 76.0, 110.0, 143.0]) {
+          c.drawCircle(center, r, fine);
+        }
+        for (var i = 0; i < 24; i++) {
+          final a = i * math.pi / 12;
+          final unit = Offset(math.cos(a), math.sin(a));
+          c.drawLine(center + unit * 111, center + unit * 143, fine);
+          if (i % 3 == 0) {
+            c.drawLine(center + unit * 12, center + unit * 76, fine);
+          }
+        }
+        for (var i = 0; i < 115; i++) {
+          final p = Offset(39.0 + (i * 79 + table.variant * 13) % 291,
+            54.0 + (i * 137) % 636);
+          c.drawCircle(p, i % 9 == 0 ? 1.25 : .55,
+              Paint()..color = i % 9 == 0 ? secondaryInk : ink);
+        }
+      case PinballUniverseId.neon:
+        for (var i = 0; i < 11; i++) {
+          final x = 44.0 + i * 27;
+          final y = 99.0 + (i * 73 + table.variant * 31) % 480;
+          final p = Path()..moveTo(x, 63)..lineTo(x, y)
+            ..lineTo(x + (i.isEven ? 13 : -13), y + 13)
+            ..lineTo(x + (i.isEven ? 13 : -13), 690);
+          c.drawPath(p, fine);
+          c.drawCircle(Offset(x, y), 2.5, fine);
+        }
+        for (var i = 0; i < 4; i++) {
+          final r = 24.0 + i * 15;
+          c.drawRRect(RRect.fromRectAndRadius(
+            Rect.fromCenter(center: center, width: r * 2, height: r * 2),
+            const Radius.circular(8)), fine);
+        }
+      case PinballUniverseId.clockwork:
+        for (var k = 0; k < 3; k++) {
+          final p = Offset(85 + k * 91.0, 245 + (k % 2) * 120.0 +
+            table.variant * 17);
+          final r = 36 + k * 9.0;
+          c.drawCircle(p, r, fine);
+          c.drawCircle(p, r - 10, fine);
+          for (var j = 0; j < 18; j++) {
+            final a = j * math.pi / 9;
+            final unit = Offset(math.cos(a), math.sin(a));
+            c.drawLine(p + unit * r, p + unit * (r + 6), fine);
+          }
+        }
+    }
+    // Flat printing is intentionally subdued and contains no fake rails,
+    // bumpers, plungers or openings.
+    _cabinetLabel(c, table.title, const Offset(184, 74), size: 10,
+        color: _hardwareMetal.withValues(alpha: .82));
+    _cabinetLabel(c, table.subtitle.toUpperCase(), const Offset(184, 89),
+        size: 6.5, color: table.accent.withValues(alpha: .58));
+    _cabinetLabel(c, 'SHOOTER', const Offset(352, 604), size: 6.0,
+        color: _hardwareMetal.withValues(alpha: .72));
+    _cabinetLabel(c, 'DRAIN', const Offset(184, 723), size: 7,
+        color: _hardwareMetal.withValues(alpha: .55));
+  }
+
+  void _cabinetLabel(Canvas c, String value, Offset center,
+      {required double size, required Color color}) {
+    final painter = TextPainter(
+      text: TextSpan(text: value, style: TextStyle(color: color,
+          fontSize: size, fontWeight: FontWeight.w700, letterSpacing: 1.0)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    painter.paint(c, center - Offset(painter.width / 2, painter.height / 2));
+    painter.dispose();
+  }
+
+  void _fastener(Canvas c, Offset p, double r) {
+    c.drawCircle(p, r + .6, Paint()..color = const Color(0xFF11151C));
+    c.drawCircle(p, r, Paint()..color = _hardwareMetal);
+    c.drawLine(p - Offset(r * .55, r * .55),
+      p + Offset(r * .55, r * .55),
+      Paint()..strokeWidth = .7..color = const Color(0xFF282A2D));
+  }
+
+  void _machinedRail(Canvas c, Offset a, Offset b, double halfWidth,
+      {bool kicker = false}) {
+    final width = halfWidth * 2;
+    final normal = b - a;
+    if (normal.distance < .001) return;
+    final edge = Offset(-normal.dy, normal.dx) / normal.distance;
+    Paint stroke(double w, Color color) => Paint()..color = color
+      ..strokeWidth = w..strokeCap = StrokeCap.round;
+    c.drawLine(a + const Offset(1.5, 2), b + const Offset(1.5, 2),
+      stroke(width + 3, const Color(0xB9000000)));
+    c.drawLine(a, b, stroke(width, kicker ?
+      const Color(0xFF22262F) : _hardwareMetal));
+    c.drawLine(a + edge * halfWidth * .46, b + edge * halfWidth * .46,
+      stroke(math.max(.7, width * .2), kicker ?
+        table.secondary : const Color(0xFFE8E0D2)));
+    if ((b-a).distance > 20) {
+      _fastener(c, a + (b-a) * .12, math.min(1.7, halfWidth));
+      _fastener(c, a + (b-a) * .88, math.min(1.7, halfWidth));
+    }
+  }
+
+  void _machinedBumper(Canvas c, _Bumper bumper, int index) {
+    final p = bumper.center, r = bumper.radius;
+    final lit = _time - (_bumperLastGlow[index] ?? -100) < .18;
+    c.drawCircle(p + const Offset(2, 4), r + 2,
+      Paint()..color = const Color(0xCC000000));
+    c.drawCircle(p, r, Paint()..shader = RadialGradient(
+      center: const Alignment(-.5, -.6),
+      colors: [const Color(0xFFEEE7DA), _hardwareMetal,
+        const Color(0xFF35343A)], stops: const [0, .58, 1],
+    ).createShader(Rect.fromCircle(center: p, radius: r)));
+    c.drawCircle(p, r * .79, Paint()..color = const Color(0xFF11151E));
+    c.drawCircle(p, r * .68, Paint()..shader = RadialGradient(
+      center: const Alignment(-.35, -.4),
+      colors: [lit ? Colors.white : table.accent,
+        table.secondary, table.base], stops: const [0, .45, 1],
+    ).createShader(Rect.fromCircle(center: p, radius: r * .68)));
+    c.drawCircle(p, r * .83, Paint()..style = PaintingStyle.stroke
+      ..strokeWidth = lit ? 2.6 : 1.1
+      ..color = table.accent.withValues(alpha: lit ? 1 : .55));
+    final spokes = switch(table.universe) {
+      PinballUniverseId.celestial => 6,
+      PinballUniverseId.neon => 4,
+      PinballUniverseId.clockwork => 10,
+    };
+    for (var i = 0; i < spokes; i++) {
+      final a = i * math.pi * 2 / spokes;
+      final unit = Offset(math.cos(a), math.sin(a));
+      c.drawLine(p + unit * (r * .38), p + unit * (r * .62),
+        Paint()..strokeWidth = .9..color = const Color(0xCCF5F4EE));
+    }
+    _cabinetLabel(c, '${bumper.value}', p, size: math.min(7, r * .35),
+      color: const Color(0xFFFEFAF0));
+  }
+
+  void _machinedRoute(Canvas c, List<Offset> points,
+      {required double width, bool covered = false, bool active = false,
+      bool entryMouth = true}) {
+    if (points.length < 2) return;
+    final path = Path()..moveTo(points.first.dx, points.first.dy);
+    for (final p in points.skip(1)) { path.lineTo(p.dx, p.dy); }
+    Paint line(double w, Color col) => Paint()..color = col
+      ..style = PaintingStyle.stroke..strokeWidth = w
+      ..strokeCap = StrokeCap.butt..strokeJoin = StrokeJoin.round;
+    // Open trough with a dark center and solid metal edges.
+    c.drawPath(path.shift(const Offset(2.5, 3.5)),
+      line(width + 5, const Color(0xBF000000)));
+    c.drawPath(path, line(width, _hardwareMetal));
+    c.drawPath(path, line(width - 3, const Color(0xFFD3C8B7)));
+    c.drawPath(path, line(width - 6, const Color(0xFF151D29)));
+    c.drawPath(path, line(width - 8, Color.lerp(
+        const Color(0xFF121824), table.accent, active ? .30 : .10)!));
+    // Directional inlays on the actual travel path, not extra barriers.
+    for (final metric in path.computeMetrics()) {
+      for (var d = 14.0; d < metric.length - 12; d += 30) {
+        final t = metric.getTangentForOffset(d);
+        if (t == null) continue;
+        final v = t.vector;
+        final n = Offset(-v.dy, v.dx);
+        final tip = t.position + v * 3.5;
+        final mark = Path()..moveTo((tip-v*7+n*3).dx,(tip-v*7+n*3).dy)
+          ..lineTo(tip.dx,tip.dy)
+          ..lineTo((tip-v*7-n*3).dx,(tip-v*7-n*3).dy);
+        c.drawPath(mark, line(1.25,
+          table.accent.withValues(alpha: active ? .92 : .42)));
+      }
+      if (covered) {
+        // MachinePassage.hiddenAt uses these same arc-length percentages.
+        final roof = metric.extractPath(metric.length * .12, metric.length * .88);
+        c.drawPath(roof, line(width - 1, const Color(0xFF202630)));
+        c.drawPath(roof, line(width - 5, _hardwareMetal));
+        c.drawPath(roof, line(width - 9, Color.lerp(
+          _hardwareMetal, const Color(0xFF242A34), .38)!));
+        for (var d = metric.length * .18; d < metric.length * .86; d += 22) {
+          final t = metric.getTangentForOffset(d);
+          if (t == null) continue;
+          final n = Offset(-t.vector.dy, t.vector.dx) * (width * .38);
+          c.drawLine(t.position - n, t.position + n,
+            Paint()..strokeWidth = .9..color = const Color(0xFF34333A));
+        }
+      }
+    }
+    void mouth(Offset p, Offset inward, bool entry) {
+      if (inward.distance < .001) return;
+      final u = inward / inward.distance;
+      final n = Offset(-u.dy, u.dx);
+      final r = width / 2;
+      final shape = Path()..moveTo((p+n*r).dx,(p+n*r).dy)
+        ..lineTo((p+u*8+n*r).dx,(p+u*8+n*r).dy)
+        ..moveTo((p-n*r).dx,(p-n*r).dy)
+        ..lineTo((p+u*8-n*r).dx,(p+u*8-n*r).dy);
+      c.drawPath(shape, line(2.2, entry ? table.accent : _hardwareMetal));
+      _fastener(c, p + n * r, 1.7);
+      _fastener(c, p - n * r, 1.7);
+    }
+    if (entryMouth) mouth(points.first, points[1]-points.first, true);
+    mouth(points.last, points[points.length-2]-points.last, false);
+  }
+
+  void _drawLiveMechanisms(Canvas c) {
+    void field(Offset p, double radius) {
+      c.drawCircle(p, radius, Paint()..style = PaintingStyle.stroke
+        ..strokeWidth = .8..color = table.secondary.withValues(alpha: .28));
+      c.drawCircle(p, radius * .48, Paint()..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2..color = table.accent.withValues(alpha: .42));
+    }
+    void gear(Offset p) {
+      const r = 21.0;
+      c.drawCircle(p + const Offset(2, 3), r + 2,
+        Paint()..color = const Color(0xA9000000));
+      c.drawCircle(p, r, Paint()..color = _hardwareMetal);
+      c.drawCircle(p, r * .64, Paint()..color = const Color(0xFF222832));
+      for (var i=0; i<12; i++) {
+        final a = _time * 1.5 + i * math.pi / 6;
+        final u = Offset(math.cos(a), math.sin(a));
+        c.drawLine(p+u*15,p+u*r,
+          Paint()..strokeWidth = 4..color = const Color(0xFF4C4540));
+      }
+      _fastener(c,p,5);
+    }
+    switch (table.universe) {
+      case PinballUniverseId.celestial:
+        if (table.variant == 1) {
+          field(const Offset(114,359),115);
+          field(const Offset(285,187),80);
+        } else if (table.variant == 2) {
+          final x=200+52*math.sin(_time*1.6);
+          _machinedRail(c,Offset(x-34,438),Offset(x+34,438),5,kicker:true);
+        }
+      case PinballUniverseId.neon:
+        if (table.variant == 0) {
+          final rect=RRect.fromRectAndRadius(
+            const Rect.fromLTRB(150,390,250,402),const Radius.circular(3));
+          c.drawRRect(rect,Paint()..color=table.accent.withValues(alpha:.38));
+          _cabinetLabel(c,'BOOST',const Offset(200,396),size:7,color:Colors.white);
+        } else if (table.variant == 2) {
+          field(const Offset(200,297),110);
+          final x=200+46*math.sin(_time*1.9);
+          _machinedRail(c,Offset(x-22,474),Offset(x+22,474),5,kicker:true);
+        }
+      case PinballUniverseId.clockwork:
+        if (table.variant == 0) {
+          gear(Offset(200+36*math.sin(_time*1.5),433));
+        } else if (table.variant == 1) {
+          c.drawCircle(CitadelBallLock.mouth, 20,
+            Paint()..color=const Color(0xFF11151C));
+          c.drawCircle(CitadelBallLock.mouth, 19,
+            Paint()..style=PaintingStyle.stroke..strokeWidth=2..color=_hardwareMetal);
+          for (var i=0;i<_citadelLockedBalls;i++) {
+            c.drawCircle(CitadelBallLock.mouth+Offset(i*12.0-6,0),5.5,
+              Paint()..color=table.accent);
+          }
+          if (CitadelBallLock.isGateClosed(_time)) {
+            _machinedRail(c,CitadelBallLock.gateA,CitadelBallLock.gateB,5);
+          }
+        } else {
+          gear(Offset(255-38*math.sin(_time*1.22)*.6,471));
+        }
+    }
+  }
+
+  void _drawPhysicalPlunger(Canvas c) {
+    final pull = plunger.charge;
+    final top = 663 + pull * 23;
+    final knob = 710 + pull * 17;
+    final metal = Paint()..shader = const LinearGradient(
+      colors: [Color(0xFF555A60),Color(0xFFF3F5F5),Color(0xFF5B6268)],
+    ).createShader(const Rect.fromLTRB(348,660,356,733));
+    c.drawRect(Rect.fromLTRB(348,top,356,knob),metal);
+    for (var i=0;i<9;i++) {
+      final y=top+ i*(708-top)/9;
+      c.drawLine(Offset(343,y),Offset(361,y+2),
+        Paint()..strokeWidth=2..color=const Color(0xFFC5CDD2));
+      c.drawLine(Offset(343,y+1.5),Offset(361,y+3.5),
+        Paint()..strokeWidth=.6..color=const Color(0xFF323B42));
+    }
+    final handle=RRect.fromRectAndRadius(
+      Rect.fromCenter(center:Offset(352,knob),width:23,height:12),
+      const Radius.circular(5));
+    c.drawRRect(handle,Paint()..shader=LinearGradient(
+      begin:Alignment.topCenter,end:Alignment.bottomCenter,
+      colors:[const Color(0xFFEDE5D2),_hardwareMetal,const Color(0xFF363239)],
+    ).createShader(handle.outerRect));
+    c.drawRRect(handle.deflate(2),Paint()..style=PaintingStyle.stroke
+      ..strokeWidth=1..color=table.accent.withValues(alpha:.35+pull*.65));
+  }
+
+  void _machinedFlipper(Canvas c,bool left,double lift) {
+    final pivot=left?_leftPivot:_rightPivot;
+    final tip=_flipperTip(pivot,left,lift);
+    Paint line(double width,Color color)=>Paint()..color=color
+      ..strokeWidth=width..strokeCap=StrokeCap.round;
+    c.drawLine(pivot+const Offset(2,3),tip+const Offset(2,3),
+      line(_flipperRadius*2+2,const Color(0xCC000000)));
+    c.drawLine(pivot,tip,line(_flipperRadius*2,const Color(0xFF292C35)));
+    c.drawLine(pivot,tip,line(_flipperRadius*2-4,_hardwareMetal));
+    c.drawLine(pivot,tip,line(_flipperRadius*2-8,const Color(0xFFE5E1D6)));
+    c.drawLine(pivot,tip,line(2.0,table.accent.withValues(alpha:.7)));
+    _fastener(c,pivot,4.5);
+  }
+
+  void _drawMechanicalBall(Canvas c,_Ball ball) {
+    final p=ball.position;
+    final r=ball.saucerReleaseAt>=0?_ballRadius*.72:_ballRadius;
+    c.drawCircle(p+const Offset(1.8,2.8),r+1,
+      Paint()..color=const Color(0xAA000000));
+    if (_ballSprite case final sprite?) {
+      _drawCenteredSprite(c,sprite,p,r);
+    } else {
+      c.drawCircle(p,r,Paint()..shader=const RadialGradient(
+        center:Alignment(-.45,-.5),
+        colors:[Colors.white,Color(0xFFA9BCCB),Color(0xFF263442)],
+      ).createShader(Rect.fromCircle(center:p,radius:r)));
+    }
   }
 
   void _renderBoard(Canvas c) {
