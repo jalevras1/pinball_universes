@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'table_data.dart';
 
-/// A traversable, height-aware physical passage. All points use the same
-/// logical cabinet space as the photographed machine and its collision map.
+/// A traversable, height-aware physical passage. Coordinates are authored in
+/// cabinet space against mechanical clearance, never against baked artwork.
 /// Covered tunnel and portal sections hide the ball while moving it; they
 /// never teleport or reset its location. On release, real free-play resumes.
 enum PassageKind { tunnel, loop, doorway, portal }
@@ -132,13 +132,13 @@ class MachinePassageCatalog {
     PinballTableId.astralOrrery: <MachinePassage>[
       MachinePassage(
         id: 'astralOrrery_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(91.000, 414.000),Offset(100.000, 396.000),Offset(132.000, 380.000),Offset(174.000, 358.000),Offset(208.000, 323.000),Offset(247.000, 291.000),Offset(272.000, 262.000)],
+        points: <Offset>[Offset(116.000, 397.000),Offset(128.728, 384.272),Offset(132.000, 380.000),Offset(174.000, 358.000),Offset(208.000, 323.000),Offset(247.000, 291.000),Offset(262.588, 266.464),Offset(278.176, 241.929),Offset(272.000, 262.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-80, 260), award: 450,
       ),
       MachinePassage(
         id: 'astralOrrery_1', kind: PassageKind.loop,
-        points: <Offset>[Offset(240.000, 315.000),Offset(265.000, 289.000),Offset(266.000, 253.000),Offset(238.000, 228.000),Offset(207.000, 221.000),Offset(164.000, 242.000),Offset(127.000, 270.000),Offset(118.000, 303.000)],
+        points: <Offset>[Offset(240.000, 315.000),Offset(252.728, 302.272),Offset(266.000, 253.000),Offset(238.000, 228.000),Offset(207.000, 221.000),Offset(164.000, 242.000),Offset(127.000, 270.000),Offset(127.630, 277.339),Offset(128.261, 284.677),Offset(118.000, 303.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-140, 250), award: 600,
       ),
@@ -146,13 +146,13 @@ class MachinePassageCatalog {
     PinballTableId.moonfallSanctuary: <MachinePassage>[
       MachinePassage(
         id: 'moonfallSanctuary_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(94.000, 438.000),Offset(103.000, 411.000),Offset(139.000, 398.000),Offset(182.000, 370.000),Offset(215.000, 339.000),Offset(252.000, 305.000),Offset(287.000, 291.000)],
+        points: <Offset>[Offset(94.000, 445.000),Offset(106.728, 432.272),Offset(139.000, 398.000),Offset(182.000, 370.000),Offset(215.000, 339.000),Offset(252.000, 305.000),Offset(274.672, 288.862),Offset(297.345, 272.725),Offset(287.000, 291.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-150, 265), award: 450,
       ),
       MachinePassage(
         id: 'moonfallSanctuary_1', kind: PassageKind.doorway,
-        points: <Offset>[Offset(285.000, 405.000),Offset(272.000, 377.000),Offset(252.000, 347.000),Offset(220.000, 313.000),Offset(171.000, 275.000),Offset(137.000, 258.000)],
+        points: <Offset>[Offset(272.000, 416.000),Offset(259.272, 403.272),Offset(252.000, 347.000),Offset(220.000, 313.000),Offset(171.000, 275.000),Offset(156.344, 259.684),Offset(141.688, 244.368),Offset(132.000, 263.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-130, 250), award: 650,
       ),
@@ -160,13 +160,13 @@ class MachinePassageCatalog {
     PinballTableId.nebulaTempest: <MachinePassage>[
       MachinePassage(
         id: 'nebulaTempest_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(89.000, 403.000),Offset(110.000, 385.000),Offset(147.000, 374.000),Offset(190.000, 353.000),Offset(217.000, 312.000),Offset(244.000, 275.000),Offset(272.000, 246.000)],
+        points: <Offset>[Offset(89.000, 403.000),Offset(101.728, 390.272),Offset(147.000, 374.000),Offset(190.000, 353.000),Offset(217.000, 312.000),Offset(244.000, 275.000),Offset(264.135, 250.836),Offset(284.270, 226.672),Offset(279.000, 247.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-70, 270), award: 450,
       ),
       MachinePassage(
         id: 'nebulaTempest_1', kind: PassageKind.loop,
-        points: <Offset>[Offset(289.000, 400.000),Offset(303.000, 355.000),Offset(297.000, 304.000),Offset(265.000, 268.000),Offset(232.000, 260.000),Offset(190.000, 284.000),Offset(161.000, 318.000)],
+        points: <Offset>[Offset(289.000, 400.000),Offset(276.272, 387.272),Offset(297.000, 304.000),Offset(265.000, 268.000),Offset(232.000, 260.000),Offset(190.000, 284.000),Offset(167.941, 300.235),Offset(145.882, 316.471),Offset(136.000, 335.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-160, 300), award: 700,
       ),
@@ -174,13 +174,13 @@ class MachinePassageCatalog {
     PinballTableId.circuitVelocity: <MachinePassage>[
       MachinePassage(
         id: 'circuitVelocity_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(94.000, 444.000),Offset(119.000, 420.000),Offset(151.000, 383.000),Offset(183.000, 356.000),Offset(222.000, 326.000),Offset(267.000, 295.000)],
+        points: <Offset>[Offset(94.000, 444.000),Offset(106.728, 431.272),Offset(151.000, 383.000),Offset(183.000, 356.000),Offset(222.000, 326.000),Offset(248.817, 300.928),Offset(275.633, 275.857),Offset(267.000, 295.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-115, 255), award: 450,
       ),
       MachinePassage(
         id: 'circuitVelocity_1', kind: PassageKind.loop,
-        points: <Offset>[Offset(284.000, 415.000),Offset(304.000, 370.000),Offset(308.000, 335.000),Offset(292.000, 292.000),Offset(269.000, 269.000),Offset(234.000, 270.000),Offset(211.000, 302.000)],
+        points: <Offset>[Offset(284.000, 415.000),Offset(296.728, 402.272),Offset(308.000, 335.000),Offset(292.000, 292.000),Offset(269.000, 269.000),Offset(234.000, 270.000),Offset(228.037, 277.079),Offset(222.075, 284.158),Offset(211.000, 302.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-180, 290), award: 600,
       ),
@@ -188,13 +188,13 @@ class MachinePassageCatalog {
     PinballTableId.quantumGrid: <MachinePassage>[
       MachinePassage(
         id: 'quantumGrid_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(105.000, 470.000),Offset(120.000, 429.000),Offset(147.000, 407.000),Offset(192.000, 379.000),Offset(239.000, 356.000),Offset(270.000, 313.000)],
+        points: <Offset>[Offset(105.000, 470.000),Offset(117.728, 457.272),Offset(147.000, 407.000),Offset(192.000, 379.000),Offset(239.000, 356.000),Offset(257.843, 324.546),Offset(276.685, 293.093),Offset(270.000, 313.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-90, 268), award: 450,
       ),
       MachinePassage(
         id: 'quantumGrid_1', kind: PassageKind.portal,
-        points: <Offset>[Offset(282.000, 424.000),Offset(280.000, 396.000),Offset(259.000, 377.000),Offset(221.000, 353.000),Offset(182.000, 315.000),Offset(142.000, 279.000),Offset(115.000, 249.000)],
+        points: <Offset>[Offset(282.000, 424.000),Offset(269.272, 411.272),Offset(259.000, 377.000),Offset(221.000, 353.000),Offset(182.000, 315.000),Offset(142.000, 279.000),Offset(134.081, 255.106),Offset(126.161, 231.212),Offset(115.000, 249.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-160, 255), award: 750,
       ),
@@ -202,13 +202,13 @@ class MachinePassageCatalog {
     PinballTableId.reactorRush: <MachinePassage>[
       MachinePassage(
         id: 'reactorRush_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(90.000, 471.000),Offset(114.000, 445.000),Offset(149.000, 419.000),Offset(173.000, 381.000),Offset(207.000, 343.000),Offset(249.000, 309.000)],
+        points: <Offset>[Offset(88.000, 464.000),Offset(100.728, 451.272),Offset(149.000, 419.000),Offset(173.000, 381.000),Offset(207.000, 343.000),Offset(232.680, 315.868),Offset(258.360, 288.736),Offset(250.000, 308.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-115, 265), award: 450,
       ),
       MachinePassage(
         id: 'reactorRush_1', kind: PassageKind.doorway,
-        points: <Offset>[Offset(287.000, 433.000),Offset(276.000, 395.000),Offset(245.000, 362.000),Offset(218.000, 336.000),Offset(182.000, 309.000),Offset(145.000, 272.000)],
+        points: <Offset>[Offset(280.000, 442.000),Offset(267.272, 429.272),Offset(245.000, 362.000),Offset(218.000, 336.000),Offset(182.000, 309.000),Offset(167.429, 280.763),Offset(152.858, 252.526),Offset(145.000, 272.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-115, 285), award: 700,
       ),
@@ -216,13 +216,13 @@ class MachinePassageCatalog {
     PinballTableId.grandMechanism: <MachinePassage>[
       MachinePassage(
         id: 'grandMechanism_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(95.000, 441.000),Offset(117.000, 417.000),Offset(153.000, 390.000),Offset(191.000, 358.000),Offset(238.000, 336.000),Offset(265.000, 299.000)],
+        points: <Offset>[Offset(95.000, 441.000),Offset(107.728, 428.272),Offset(153.000, 390.000),Offset(191.000, 358.000),Offset(238.000, 336.000),Offset(256.272, 308.147),Offset(274.544, 280.294),Offset(265.000, 299.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-125, 245), award: 450,
       ),
       MachinePassage(
         id: 'grandMechanism_1', kind: PassageKind.loop,
-        points: <Offset>[Offset(277.000, 408.000),Offset(298.000, 368.000),Offset(293.000, 330.000),Offset(261.000, 305.000),Offset(213.000, 299.000),Offset(173.000, 326.000),Offset(142.000, 348.000)],
+        points: <Offset>[Offset(276.000, 407.000),Offset(288.728, 394.272),Offset(293.000, 330.000),Offset(261.000, 305.000),Offset(213.000, 299.000),Offset(173.000, 326.000),Offset(160.905, 327.216),Offset(148.810, 328.432),Offset(139.000, 347.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-140, 265), award: 600,
       ),
@@ -230,13 +230,13 @@ class MachinePassageCatalog {
     PinballTableId.chronoCitadel: <MachinePassage>[
       MachinePassage(
         id: 'chronoCitadel_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(101.000, 444.000),Offset(127.000, 422.000),Offset(163.000, 392.000),Offset(199.000, 372.000),Offset(241.000, 349.000),Offset(284.000, 313.000)],
+        points: <Offset>[Offset(101.000, 444.000),Offset(113.728, 431.272),Offset(163.000, 392.000),Offset(199.000, 372.000),Offset(241.000, 349.000),Offset(260.769, 318.145),Offset(280.538, 287.291),Offset(271.000, 306.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-130, 255), award: 450,
       ),
       MachinePassage(
         id: 'chronoCitadel_1', kind: PassageKind.doorway,
-        points: <Offset>[Offset(290.000, 416.000),Offset(279.000, 387.000),Offset(257.000, 351.000),Offset(225.000, 323.000),Offset(183.000, 302.000),Offset(149.000, 283.000)],
+        points: <Offset>[Offset(290.000, 416.000),Offset(277.272, 403.272),Offset(257.000, 351.000),Offset(225.000, 323.000),Offset(183.000, 302.000),Offset(169.900, 282.751),Offset(156.799, 263.502),Offset(149.000, 283.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-120, 300), award: 750,
       ),
@@ -244,13 +244,13 @@ class MachinePassageCatalog {
     PinballTableId.brassLabyrinth: <MachinePassage>[
       MachinePassage(
         id: 'brassLabyrinth_0', kind: PassageKind.tunnel,
-        points: <Offset>[Offset(97.000, 451.000),Offset(110.000, 419.000),Offset(143.000, 399.000),Offset(185.000, 371.000),Offset(221.000, 336.000),Offset(254.000, 310.000)],
+        points: <Offset>[Offset(102.000, 456.000),Offset(114.728, 443.272),Offset(143.000, 399.000),Offset(185.000, 371.000),Offset(221.000, 336.000),Offset(251.724, 315.683),Offset(282.448, 295.365),Offset(275.000, 315.000) ],
         entryDirection: const Offset(1, -1),
         exitVelocity: const Offset(-110, 290), award: 450,
       ),
       MachinePassage(
         id: 'brassLabyrinth_1', kind: PassageKind.loop,
-        points: <Offset>[Offset(291.000, 419.000),Offset(307.000, 382.000),Offset(303.000, 345.000),Offset(276.000, 313.000),Offset(236.000, 299.000),Offset(198.000, 312.000),Offset(165.000, 337.000)],
+        points: <Offset>[Offset(291.000, 419.000),Offset(278.272, 406.272),Offset(303.000, 345.000),Offset(276.000, 313.000),Offset(236.000, 299.000),Offset(198.000, 312.000),Offset(194.268, 320.917),Offset(190.536, 329.834),Offset(180.000, 348.000) ],
         entryDirection: const Offset(-1, -1),
         exitVelocity: const Offset(-145, 250), award: 700,
       ),
