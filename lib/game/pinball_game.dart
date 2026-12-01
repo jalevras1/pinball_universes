@@ -24,6 +24,7 @@ import 'brass_switchyard.dart';
 import 'plunger_model.dart';
 import 'moonbridge_ramp.dart';
 import 'shooter_lane.dart';
+import 'lower_playfield.dart';
 import 'swept_rail.dart';
 import 'table_data.dart';
 
@@ -149,6 +150,7 @@ class PinballGame extends FlameGame {
       FlipperArtProfile.forUniverse(table.universe);
   Offset get _leftPivot => _flipperProfile.leftPivot;
   Offset get _rightPivot => _flipperProfile.rightPivot;
+  late final LowerPlayfield _lowerDeck = LowerPlayfield(_leftPivot, _rightPivot);
   late final List<ArtworkRamp> _artworkRamps =
       ArtworkRampNetwork.forTable(table.id);
   late final ArcadeObjectives _objectives = ArcadeObjectives(table);
@@ -698,6 +700,17 @@ class PinballGame extends FlameGame {
       _Segment(Offset(336, 205), Offset(336, 695)),
       _Segment(Offset(369, 105), Offset(315, 145)),
     ]);
+    if (_geometryFirst) {
+      // Inlane guides feed the outside ends of the paddles; outlanes remain
+      // open. These very same segments are rendered as the real metal rails.
+      for (final left in [true, false]) {
+        final guide = _lowerDeck.feedGuide(left);
+        for (var i = 1; i < guide.length; i++) {
+          _rails.add(_Segment(guide[i - 1], guide[i],
+              width: LowerPlayfield.railHalfWidth));
+        }
+      }
+    }
     for (final target in _approvedGeometry.bumpers) {
       _bumpers.add(_Bumper(target.center, target.radius, target.value));
     }
@@ -1033,6 +1046,7 @@ class PinballGame extends FlameGame {
         if (shot.phase == ShooterPhase.rearmed) {
           ball.inShooter = true;
           ball.inShooterLane = false;
+          ball.launchPower = null;
           ball.velocity = Offset.zero;
           ball.trail.clear();
           _logDeveloperEvent('SHOOTER REARMED');
@@ -1043,15 +1057,9 @@ class PinballGame extends FlameGame {
           // inside the same straight tube rather than being magically pulled
           // onto a ramp. No loss of ball and no free points.
           if (-shot.velocityY < -UpperReturnLane.minEntranceVelocityY) {
-            final remainder = shot.remainingDt;
-            ball.position = Offset(
-              _shooterLane.centerX,
-              shot.y + shot.velocityY * remainder +
-                  0.5 * _shooterLane.gravity * remainder * remainder - 0.001,
-            );
-            ball.velocity = Offset(
-              0, shot.velocityY + _shooterLane.gravity * remainder,
-            );
+            final reflected = _shooterLane.rejectAtLip(shot);
+            ball.position = Offset(_shooterLane.centerX, reflected.y);
+            ball.velocity = Offset(0, reflected.velocityY);
             _logDeveloperEvent('WEAK PLUNGE REJECTED AT UPPER LIP');
             continue;
           }
@@ -1251,7 +1259,11 @@ class PinballGame extends FlameGame {
             ? flightStart : ball.position;
       }
 
-      final outlaneDrain = _arcadeLayout && ball.position.dy > 690 && (ball.position.dx < 75 || (ball.position.dx > 294 && ball.position.dx < 336));
+      final outlaneDrain = _geometryFirst
+          ? _lowerDeck.isDrain(ball.position)
+          : _arcadeLayout && ball.position.dy > 690 &&
+              (ball.position.dx < 75 ||
+                  (ball.position.dx > 294 && ball.position.dx < 336));
       if (outlaneDrain || ball.position.dy > 745 ||
           ball.position.dx < -50 ||
           ball.position.dx > 450) {
@@ -1953,11 +1965,20 @@ class PinballGame extends FlameGame {
     ).createShader(lane.outerRect));
     c.drawRRect(lane.deflate(2), Paint()..style = PaintingStyle.stroke
       ..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .7));
-    final trough = RRect.fromRectAndRadius(
-      const Rect.fromLTRB(32, 706, 335, 745), const Radius.circular(8));
-    c.drawRRect(trough, Paint()..color = const Color(0xFF080B11));
-    c.drawLine(const Offset(42, 708), const Offset(325, 708),
-      Paint()..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .65));
+    // Dark openings mark the actual three lower-deck drain paths. Side
+    // pockets extend to the earlier outlane threshold; the middle remains
+    // open between the two paddles and falls into the recessed trough.
+    for (final opening in const [LowerPlayfield.leftDrain,
+        LowerPlayfield.centerDrain, LowerPlayfield.rightDrain]) {
+      final shape = RRect.fromRectAndRadius(opening, const Radius.circular(5));
+      c.drawRRect(shape, Paint()..shader = const LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0xFF22242B), Color(0xFF07090E), Color(0xFF030407)],
+        stops: [0, .35, 1],
+      ).createShader(opening));
+      c.drawLine(opening.topLeft, opening.topRight,
+        Paint()..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .65));
+    }
     // Actual rail segments, including kickers, form the complete lower deck.
     for (final rail in _rails) {
       _machinedRail(c, rail.a, rail.b, rail.width,
