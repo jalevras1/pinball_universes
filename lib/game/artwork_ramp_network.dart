@@ -50,9 +50,17 @@ class ArtworkRamp {
     // Swept entrance sensor, so even a fast upward shot cannot skip its mouth.
     final v = current - previous;
     final size = v.dx * v.dx + v.dy * v.dy;
-    final t = size < 1e-9 ? 1.0 :
-        (((entrance.dx - previous.dx) * v.dx +
-          (entrance.dy - previous.dy) * v.dy) / size).clamp(0.0, 1.0).toDouble();
+    if (size < 1e-9) return false;
+    final toward = entrance - previous;
+    final along = toward.dx * v.dx + toward.dy * v.dy;
+    // Passing near an entrance from its back side or moving away from it
+    // cannot magnetically pull the ball into the elevated route.
+    if (along < 0) return false;
+    final tangent = centerline[1] - entrance;
+    if (velocity.dx * tangent.dx + velocity.dy * tangent.dy <= 0) {
+      return false;
+    }
+    final t = (along / size).clamp(0.0, 1.0).toDouble();
     final nearest = previous + v * t;
     return (nearest - entrance).distance <= entranceRadius;
   }
