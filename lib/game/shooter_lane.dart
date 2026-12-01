@@ -50,6 +50,21 @@ class ShooterLane {
     return -(minimumSpeed + (maximumSpeed - minimumSpeed) * normalized);
   }
 
+  /// A weak ball that reaches the upper lip without qualifying for the
+  /// return channel rebounds into the tube, rather than moving past the lip.
+  /// Integrate the remainder of the crossing frame using the reflected speed.
+  ShooterStep rejectAtLip(ShooterStep crossing) {
+    if (crossing.phase != ShooterPhase.exited ||
+        crossing.y != exitY || crossing.velocityY > 0) {
+      throw ArgumentError('Expected an ascending shooter-lip crossing.');
+    }
+    return advance(
+      y: exitY,
+      velocityY: -crossing.velocityY * 0.45,
+      dt: crossing.remainingDt,
+    );
+  }
+
   /// Integrates travel inside the tube analytically, avoiding frame-rate drift.
   /// A weak plunge is recaptured at the plunger without consuming a ball.
   ShooterStep advance({
