@@ -788,6 +788,10 @@ class PinballGame extends FlameGame {
     _awardTextUntil = 0;
     _awardText = '';
     _shake = 0;
+    _accumulator = 0;
+    _leftLift = 0;
+    _rightLift = 0;
+    _lastRailImpact = -100;
     leftPressed = false;
     rightPressed = false;
     plunger.cancel();
@@ -2004,15 +2008,27 @@ class PinballGame extends FlameGame {
     _drawImpacts(c);
     // A shot is marked only at its hardware. Never paint the trajectory
     // across the playfield, including while a mechanism is active.
-    for (final ramp in _artworkRamps) {
-      _drawShotMouth(c, ramp.entrance, ramp.centerline[1] - ramp.entrance);
+    for (var i = 0; i < _artworkRamps.length; i++) {
+      final ramp = _artworkRamps[i];
+      final active = _balls.any((ball) => ball.artworkRampIndex == i);
+      _drawShotMouth(c, ramp.entrance, ramp.centerline[1] - ramp.entrance,
+          active: active);
+      _drawShotMouth(c, ramp.exit, -ramp.exitVelocity, active: active,
+          outlet: true);
     }
-    for (final passage in _machinePassages) {
-      _drawShotMouth(c, passage.entrance, passage.entryDirection);
-      if (passage.isCovered) {
-        _drawShotMouth(c, passage.exit, -passage.exitVelocity);
-      }
+    for (var i = 0; i < _machinePassages.length; i++) {
+      final passage = _machinePassages[i];
+      final active = _balls.any((ball) => ball.passageIndex == i);
+      _drawShotMouth(c, passage.entrance, passage.entryDirection,
+          active: active);
+      _drawShotMouth(c, passage.exit, -passage.exitVelocity,
+          active: active, outlet: true);
     }
+    final returnRoute = UpperReturnLane.routes[table.id]!;
+    _drawShotMouth(c, returnRoute.last,
+        returnRoute[returnRoute.length - 2] - returnRoute.last,
+        active: _balls.any((ball) => ball.upperReturnDistance >= 0),
+        outlet: true);
     if (table.id == PinballTableId.brassLabyrinth) {
       for (var i = 0; i < 2; i++) {
         if (BrassSwitchyard.openSide(_time) != i) {
@@ -2061,14 +2077,14 @@ class PinballGame extends FlameGame {
               Paint()..color = i % 9 == 0 ? secondaryInk : ink);
         }
       case PinballUniverseId.neon:
+        // Small printed circuit motifs only; long parallel traces looked
+        // like false ball lanes on the phone-sized playfield.
         for (var i = 0; i < 11; i++) {
           final x = 44.0 + i * 27;
           final y = 99.0 + (i * 73 + table.variant * 31) % 480;
-          final p = Path()..moveTo(x, 63)..lineTo(x, y)
-            ..lineTo(x + (i.isEven ? 13 : -13), y + 13)
-            ..lineTo(x + (i.isEven ? 13 : -13), 690);
-          c.drawPath(p, fine);
           c.drawCircle(Offset(x, y), 2.5, fine);
+          final end = Offset(x + (i.isEven ? 7 : -7), y + 7);
+          c.drawLine(Offset(x, y), end, fine);
         }
         for (var i = 0; i < 4; i++) {
           final r = 24.0 + i * 15;
@@ -2176,17 +2192,30 @@ class PinballGame extends FlameGame {
       color: const Color(0xFFFEFAF0));
   }
 
-  void _drawShotMouth(Canvas c, Offset center, Offset inward) {
-    // The lip is perpendicular to the shot and confined to the opening.
+  void _drawShotMouth(Canvas c, Offset center, Offset inward,
+      {bool active = false, bool outlet = false}) {
+    // Local recessed metal hardware only. No drawn centerline, canal,
+    // connecting rail, or collider is added by this renderer.
     c.save();
     c.translate(center.dx, center.dy);
     c.rotate(math.atan2(inward.dy, inward.dx));
-    const opening = Rect.fromLTRB(-3, -9, 4, 9);
+    const housing = Rect.fromLTRB(-5, -11, 6, 11);
+    const opening = Rect.fromLTRB(-3, -8, 4, 8);
+    c.drawOval(housing.shift(const Offset(1, 2)),
+        Paint()..color = const Color(0x99000000));
+    c.drawOval(housing, Paint()..shader = LinearGradient(
+      colors: [const Color(0xFF272B32), _hardwareMetal,
+        const Color(0xFF464952)],
+    ).createShader(housing));
     c.drawOval(opening, Paint()..color = const Color(0xFF090C11));
     c.drawArc(opening, -math.pi / 2, math.pi, false, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.6
-      ..color = _hardwareMetal);
+      ..color = active ? table.accent : _hardwareMetal);
+    final lamp = Paint()..color = (outlet ? table.secondary : table.accent)
+        .withValues(alpha: active ? 1.0 : .38);
+    c.drawCircle(const Offset(0, -10), 1.6, lamp);
+    c.drawCircle(const Offset(0, 10), 1.6, lamp);
     c.restore();
   }
 
