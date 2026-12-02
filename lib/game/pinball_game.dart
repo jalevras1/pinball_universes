@@ -509,6 +509,9 @@ class PinballGame extends FlameGame {
     _configureTable();
     _ballSprite = await _loadSprite('assets/gameplay/steel_ball.png', 128);
     if (_geometryFirst) {
+      _backplateSprite = await _loadSprite(
+        'assets/backplates/${table.universe.name}.png', 900,
+      );
       if (!_spritesReleased) _prepareBall();
       return;
     }
@@ -1955,6 +1958,18 @@ class PinballGame extends FlameGame {
     ).createShader(inside.outerRect));
     c.save();
     c.clipRRect(inside);
+    final artwork = _backplateSprite;
+    if (artwork != null) {
+      // These prints contain no machine hardware. Crop the decorative border
+      // inside the cabinet so the physical rails define the playing field.
+      final source = Rect.fromLTWH(0, 0,
+          artwork.width.toDouble(), artwork.height.toDouble());
+      final crop = Rect.fromLTRB(source.width * .08, source.height * .07,
+          source.width * .92, source.height * .93);
+      c.drawImageRect(artwork, crop, inside.outerRect, Paint()
+        ..filterQuality = FilterQuality.medium
+        ..color = const Color(0xCDFFFFFF));
+    }
     _engraveDeck(c);
     // Dark openings mark the actual three lower-deck drain paths. Side
     // pockets extend to the earlier outlane threshold; the middle remains
