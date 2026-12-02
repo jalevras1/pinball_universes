@@ -16,8 +16,14 @@ void main() {
       final route = UpperReturnLane.routes[table.id]!;
       expect(route.first, UpperReturnLane.entrance);
       expect(route.last.dx, lessThan(328));
-      expect(route.last.dy, lessThan(205));
-      expect(route.every((p) => p.dy < 205 && p.dx >= 250 && p.dx <= 362), isTrue);
+      // The elevated return rises from the tube, then feeds down and left.
+      // The separate clearance test checks each outlet against actual hardware.
+      expect(route[1].dx, lane.centerX);
+      expect(route[1].dy, lessThan(lane.exitY));
+      for (var i = 1; i < route.length; i++) {
+        expect(route[i].dx, lessThanOrEqualTo(route[i - 1].dx));
+        expect((route[i] - route[i - 1]).distance, greaterThan(0));
+      }
       expect(signatures.add(route.join(' ; ')), isTrue, reason: table.id.name);
       expect(UpperReturnLane.length(table.id), greaterThan(60));
     }
