@@ -83,6 +83,10 @@ jobs:
           cp -a pinball_test/build/web/. preview_dist/test/
           test -f preview_dist/index.html
           test -f preview_dist/test/index.html
+          for theme in celestial neon clockwork; do
+            test -s "preview_dist/test/assets/assets/backplates/$theme.png"
+          done
+          git -C pinball_test rev-parse HEAD > preview_dist/test/build-revision.txt
           printf '%s\n' 'Stable preview: /pinball_universes/' 'Test preview: /pinball_universes/test/'
 
       - uses: actions/upload-pages-artifact@v3
