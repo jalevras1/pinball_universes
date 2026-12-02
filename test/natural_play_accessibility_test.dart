@@ -5,7 +5,7 @@ import 'package:premium_pinball/game/table_data.dart';
 
 /// Natural-play coverage probe: every shot starts in the real shooter tube.
 /// No ball placement, direct route entry, score injection or obstacle removal.
-/// Missing coverage is reported, not falsely treated as proven unreachable.
+/// Each board must demonstrate a complete trip through every ramp and passage.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   for (final table in pinballTables) {
@@ -90,6 +90,9 @@ void main() {
           'unobserved=${missing.join(",")} ramps=${completedRamps.join(",")} '
           'contacts=${contacts.join(",")} maxScore=$maximumScore '
           'maxFrames=$longestPlay');
+      expect(missing, isEmpty, reason: '${table.title} passage coverage');
+      expect(completedRamps, unorderedEquals(game.debugArtworkRamps.map((r) => r.id)),
+          reason: '${table.title} ramp coverage');
       game.hud.dispose();
       game.developerEvents.dispose();
       expect(freePlayRuns, 24,
