@@ -1956,15 +1956,6 @@ class PinballGame extends FlameGame {
     c.save();
     c.clipRRect(inside);
     _engraveDeck(c);
-    // Recessed straight launch channel: x=352 is the actual tube center.
-    final lane = RRect.fromRectAndRadius(
-        const Rect.fromLTRB(337.5, 198, 367.5, 733), const Radius.circular(6));
-    c.drawRRect(lane, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFF090C12), Color(0xFF39424B), Color(0xFF14191F),
-        Color(0xFF070A10)], stops: [0, .24, .75, 1],
-    ).createShader(lane.outerRect));
-    c.drawRRect(lane.deflate(2), Paint()..style = PaintingStyle.stroke
-      ..strokeWidth = .8..color = _hardwareMetal.withValues(alpha: .7));
     // Dark openings mark the actual three lower-deck drain paths. Side
     // pockets extend to the earlier outlane threshold; the middle remains
     // open between the two paddles and falls into the recessed trough.
@@ -1996,51 +1987,31 @@ class PinballGame extends FlameGame {
     _machinedFlipper(c, true, _leftLift);
     _machinedFlipper(c, false, _rightLift);
     _drawImpacts(c);
-    // Lower-deck balls go behind raised hardware, never over a tunnel roof.
-    for (final ball in _balls) {
-      if (ball.onFreeDeck || ball.inShooter || ball.inShooterLane ||
-          ball.saucerReleaseAt >= 0) {
-        _drawMechanicalBall(c, ball);
+    // A shot is marked only at its hardware. Never paint the trajectory
+    // across the playfield, including while a mechanism is active.
+    for (final ramp in _artworkRamps) {
+      _drawShotMouth(c, ramp.entrance, ramp.centerline[1] - ramp.entrance);
+    }
+    for (final passage in _machinePassages) {
+      _drawShotMouth(c, passage.entrance, passage.entryDirection);
+      if (passage.isCovered) {
+        _drawShotMouth(c, passage.exit, -passage.exitVelocity);
       }
-    }
-    // The continuous route centerlines are identical to those used for
-    // motion, including endpoints, rather than independently painted pipes.
-    for (var i = 0; i < _artworkRamps.length; i++) {
-      final route = _artworkRamps[i];
-      _machinedRoute(c, route.centerline, width: 23,
-        active: _balls.any((b) => b.artworkRampIndex == i));
-    }
-    _machinedRoute(c, UpperReturnLane.routes[table.id]!, width: 24,
-      active: debugBallInUpperReturn, entryMouth: false);
-    for (var i = 0; i < _machinePassages.length; i++) {
-      final route = _machinePassages[i];
-      _machinedRoute(c, route.points, width: 21, covered: route.isCovered,
-        active: _balls.any((b) => b.passageIndex == i));
-    }
-    if (table.id == PinballTableId.moonfallSanctuary) {
-      _machinedRoute(c, MoonbridgeRamp.centerline, width: 22,
-        active: debugBallInMoonbridge);
     }
     if (table.id == PinballTableId.brassLabyrinth) {
       for (var i = 0; i < 2; i++) {
-        _machinedRoute(c, BrassSwitchyard.path(i), width: 21,
-          active: BrassSwitchyard.openSide(_time) == i);
         if (BrassSwitchyard.openSide(_time) != i) {
           _machinedRail(c, BrassSwitchyard.gateA(i),
-            BrassSwitchyard.gateB(i), 3, kicker: true);
+              BrassSwitchyard.gateB(i), 3, kicker: true);
         }
       }
     }
     for (final ball in _balls) {
-      if (ball.onFreeDeck || ball.inShooter || ball.inShooterLane ||
-          ball.saucerReleaseAt >= 0) continue;
       if (ball.passageIndex >= 0 &&
           _machinePassages[ball.passageIndex].hiddenAt(ball.passageDistance)) {
-        c.drawCircle(ball.position, 2.8,
-          Paint()..color = table.accent.withValues(alpha: .85));
-      } else {
-        _drawMechanicalBall(c, ball);
+        continue;
       }
+      _drawMechanicalBall(c, ball);
     }
     c.restore();
     for (final p in const [Offset(22, 35), Offset(378, 35),
@@ -2190,68 +2161,18 @@ class PinballGame extends FlameGame {
       color: const Color(0xFFFEFAF0));
   }
 
-  void _machinedRoute(Canvas c, List<Offset> points,
-      {required double width, bool covered = false, bool active = false,
-      bool entryMouth = true}) {
-    if (points.length < 2) return;
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final p in points.skip(1)) { path.lineTo(p.dx, p.dy); }
-    Paint line(double w, Color col) => Paint()..color = col
-      ..style = PaintingStyle.stroke..strokeWidth = w
-      ..strokeCap = StrokeCap.butt..strokeJoin = StrokeJoin.round;
-    // Open trough with a dark center and solid metal edges.
-    c.drawPath(path.shift(const Offset(2.5, 3.5)),
-      line(width + 5, const Color(0xBF000000)));
-    c.drawPath(path, line(width, _hardwareMetal));
-    c.drawPath(path, line(width - 3, const Color(0xFFD3C8B7)));
-    c.drawPath(path, line(width - 6, const Color(0xFF151D29)));
-    c.drawPath(path, line(width - 8, Color.lerp(
-        const Color(0xFF121824), table.accent, active ? .30 : .10)!));
-    // Directional inlays on the actual travel path, not extra barriers.
-    for (final metric in path.computeMetrics()) {
-      for (var d = 14.0; d < metric.length - 12; d += 30) {
-        final t = metric.getTangentForOffset(d);
-        if (t == null) continue;
-        final v = t.vector;
-        final n = Offset(-v.dy, v.dx);
-        final tip = t.position + v * 3.5;
-        final mark = Path()..moveTo((tip-v*7+n*3).dx,(tip-v*7+n*3).dy)
-          ..lineTo(tip.dx,tip.dy)
-          ..lineTo((tip-v*7-n*3).dx,(tip-v*7-n*3).dy);
-        c.drawPath(mark, line(1.25,
-          table.accent.withValues(alpha: active ? .92 : .42)));
-      }
-      if (covered) {
-        // MachinePassage.hiddenAt uses these same arc-length percentages.
-        final roof = metric.extractPath(metric.length * .12, metric.length * .88);
-        c.drawPath(roof, line(width - 1, const Color(0xFF202630)));
-        c.drawPath(roof, line(width - 5, _hardwareMetal));
-        c.drawPath(roof, line(width - 9, Color.lerp(
-          _hardwareMetal, const Color(0xFF242A34), .38)!));
-        for (var d = metric.length * .18; d < metric.length * .86; d += 22) {
-          final t = metric.getTangentForOffset(d);
-          if (t == null) continue;
-          final n = Offset(-t.vector.dy, t.vector.dx) * (width * .38);
-          c.drawLine(t.position - n, t.position + n,
-            Paint()..strokeWidth = .9..color = const Color(0xFF34333A));
-        }
-      }
-    }
-    void mouth(Offset p, Offset inward, bool entry) {
-      if (inward.distance < .001) return;
-      final u = inward / inward.distance;
-      final n = Offset(-u.dy, u.dx);
-      final r = width / 2;
-      final shape = Path()..moveTo((p+n*r).dx,(p+n*r).dy)
-        ..lineTo((p+u*8+n*r).dx,(p+u*8+n*r).dy)
-        ..moveTo((p-n*r).dx,(p-n*r).dy)
-        ..lineTo((p+u*8-n*r).dx,(p+u*8-n*r).dy);
-      c.drawPath(shape, line(2.2, entry ? table.accent : _hardwareMetal));
-      _fastener(c, p + n * r, 1.7);
-      _fastener(c, p - n * r, 1.7);
-    }
-    if (entryMouth) mouth(points.first, points[1]-points.first, true);
-    mouth(points.last, points[points.length-2]-points.last, false);
+  void _drawShotMouth(Canvas c, Offset center, Offset inward) {
+    // The lip is perpendicular to the shot and confined to the opening.
+    c.save();
+    c.translate(center.dx, center.dy);
+    c.rotate(math.atan2(inward.dy, inward.dx));
+    const opening = Rect.fromLTRB(-3, -9, 4, 9);
+    c.drawOval(opening, Paint()..color = const Color(0xFF090C11));
+    c.drawArc(opening, -math.pi / 2, math.pi, false, Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.6
+      ..color = _hardwareMetal);
+    c.restore();
   }
 
   void _drawLiveMechanisms(Canvas c) {
