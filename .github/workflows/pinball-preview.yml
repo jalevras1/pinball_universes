@@ -89,6 +89,31 @@ jobs:
           git -C pinball_test rev-parse HEAD > preview_dist/test/build-revision.txt
           printf '%s\n' 'Stable preview: /pinball_universes/' 'Test preview: /pinball_universes/test/'
 
+      - name: Checkout independent rigid-body machine prototype
+        uses: actions/checkout@v4
+        with:
+          ref: b9b0644b821b62161f54bd0fb613078015016d60
+          path: pinball_rebuild
+          persist-credentials: false
+
+      - name: Install pinned Box2D-derived physics engine and verify real machine play
+        working-directory: pinball_rebuild/rebuild
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund planck@1.3.0
+          node --check physics.js
+          set -o pipefail
+          node physics.test.cjs | tee rigid-body-report.log
+          cat rigid-body-report.log >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Package validated rigid-body prototype separately
+        run: |
+          mkdir -p preview_dist/rebuild
+          cp pinball_rebuild/rebuild/index.html pinball_rebuild/rebuild/physics.js preview_dist/rebuild/
+          cp pinball_rebuild/rebuild/node_modules/planck/dist/planck.min.js preview_dist/rebuild/
+          cp pinball_rebuild/rebuild/node_modules/planck/LICENSE* preview_dist/rebuild/
+          git -C pinball_rebuild rev-parse HEAD > preview_dist/rebuild/build-revision.txt
+          test -s preview_dist/rebuild/planck.min.js
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: preview_dist
